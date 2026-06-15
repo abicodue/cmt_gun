@@ -1,0 +1,120 @@
+using System;
+using UnityEngine;
+
+public class MeleeHitBoxAttack : MonoBehaviour
+{
+    [SerializeField] private Animator animator;
+    [SerializeField] private MeleeHitBox meleeHitBox;
+    [SerializeField] private PlayerController3D playerController;
+
+    // [SerializeField] private InputAction attackAction;
+
+    [SerializeField] private float attackCooldown = 1f;
+    [SerializeField] private float attackFailSafeDuration = 1.2f; // EndAttack event fallback time
+    [SerializeField] private LayerMask targetLayer;
+    [SerializeField] private string attackTriggerName = "meleeAttack";
+
+    private float lastAttackTime = -999f;
+    private float attackStartedTime = -999f;
+    private bool isAttacking;
+    private int attackTriggerHash;
+
+    public event Action OnAttackStarted;
+    public event Action OnAttackEnded;
+
+    private void Awake()
+    {
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        if (meleeHitBox == null)
+        {
+            meleeHitBox = GetComponentInChildren<MeleeHitBox>();
+        }
+
+        if (playerController == null)
+        {
+            playerController = GetComponent<PlayerController3D>();
+        }
+
+        attackTriggerHash = Animator.StringToHash(attackTriggerName);
+    }
+
+    private void OnEnable()
+    {
+        // attackAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        // attackAction.Disable();
+    }
+
+    private void Update()
+    {
+        if (isAttacking && Time.time >= attackStartedTime + attackFailSafeDuration)
+        {
+            Debug.LogWarning("[MeleeHitBoxAttack] EndAttack event was not received. Force ending attack.");
+            EndAttack();
+        }
+    }
+
+    public bool TryAttack() // [change]
+    {
+        //Debug.Log("StartAttack");
+
+        if (playerController != null && playerController.IsRolling)
+        {
+            return false;
+        }
+        
+        if (animator == null || meleeHitBox == null)
+        {
+            Debug.Log("animator == null || meleeHitBox == null");
+            return false;
+        }
+        
+        if (isAttacking)
+        {
+            Debug.Log("<color=grey>isAttacking</color> == true");
+            return false;
+        }
+
+        if (Time.time < lastAttackTime + attackCooldown)
+        {
+            Debug.Log($"OnAttackCooldown: <color=grey>{(lastAttackTime + attackCooldown - Time.time).ToString("F2")}s</color> / {attackCooldown}s left");
+            return false;
+        }
+
+        OnAttackStarted?.Invoke();
+
+        //Debug.Log("SetTrigger");
+        animator.SetTrigger(attackTriggerHash);
+
+        isAttacking = true;
+        lastAttackTime = Time.time;
+        attackStartedTime = Time.time;
+
+        return true;
+    }
+
+    public void EndAttack()
+    {
+        //Debug.Log("EndAttack");
+        if (!isAttacking)
+        {
+            return;
+        }
+
+        isAttacking = false;
+        
+        if (meleeHitBox != null)
+        {
+            meleeHitBox.DisableHitBox();
+        }
+
+        OnAttackEnded?.Invoke();
+    }
+}

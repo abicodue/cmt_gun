@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09cc21ed1177d2f45991874864d2e72f, type: 3}
+  m_Name: Item_DeerTrophy
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemId: deer_trophy
+  itemName: Deer Trophy
+  itemType: 3
+  icon: {fileID: 21300000, guid: 2f6618ca4af94df49884ca327b3c36f6, type: 3}
+  mat: {fileID: 2100000, guid: 3655335bd2b6dc848babcf3631383291, type: 2}
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  description: 
+  buyPrice: 0
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  maxStackCount: 99
+  effects: []
+  worldPrefab:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0

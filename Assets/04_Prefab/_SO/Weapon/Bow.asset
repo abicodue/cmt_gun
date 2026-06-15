@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d47b30bd298af5448f523225fe9fadd, type: 3}
+  m_Name: Bow
+  m_EditorClassIdentifier: Assembly-CSharp::SO_WeaponData
+  itemId: weapon_bow_wood
+  itemName: "\uB098\uBB34 \uD65C "
+  itemType: 0
+  itemIcon: {fileID: 0}
+  worldPrefab: {fileID: 0}
+  description: "\uB098\uBB34\uB85C \uB9CC\uB4E0 \uD65C\uC774\uB2E4. "
+  itemPrice: 300
+  maxStack: 20
+  weaponType: 2
+  isMelee: 0
+  equippedPrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8050341898527362625, guid: d77a5ce9030443ef95306c7647018b6c, type: 3}
+  fireSfx: {fileID: 0}
+  muzzleVfx: {fileID: 0}
+  damage: 10
+  attackRange: 20
+  attackSpeed: 8
+  attackCooldown: 0.2
+  staminaCost: 10
+  requiresAmmo: 0
+  maxAmmo: 20
+  ammoItemId: consumable_ammo_arrow_wood
+  projectileSpeed: 20
+  reloadTime: 5
+  defenseValue: 20
+  maxDurability: 100
+  isShield: 0
+  blockTimeWindow: 0.5
+  parryMultiplier: 0.2
+  blockStaminaCost: 10
+  animationIndex: 0

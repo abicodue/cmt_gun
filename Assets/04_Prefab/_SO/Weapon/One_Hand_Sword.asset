@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d47b30bd298af5448f523225fe9fadd, type: 3}
+  m_Name: One_Hand_Sword
+  m_EditorClassIdentifier: Assembly-CSharp::SO_WeaponData
+  itemId: weapon_sword_iron
+  itemName: "\uCCA0\uAC80"
+  itemType: 0
+  itemIcon: {fileID: 0}
+  worldPrefab: {fileID: 0}
+  description: "\uD55C \uC190\uC73C\uB85C \uB4E4 \uC218 \uC788\uB294 \uCCA0\uAC80\uC774\uB2E4.
+    \uBC29\uD328\uC640 \uAC19\uC774 \uC8FC\uB85C \uC0AC\uC6A9\uD55C\uB2E4. "
+  itemPrice: 300
+  maxStack: 20
+  weaponType: 0
+  isMelee: 1
+  equippedPrefab: {fileID: 8035295344426586317, guid: 32210961147815849b82a0fa9f110242, type: 3}
+  projectilePrefab: {fileID: 0}
+  fireSfx: {fileID: 0}
+  muzzleVfx: {fileID: 0}
+  damage: 20
+  attackRange: 5
+  attackSpeed: 5
+  attackCooldown: 1
+  staminaCost: 10
+  requiresAmmo: 0
+  maxAmmo: 0
+  ammoItemId: 
+  projectileSpeed: 0
+  reloadTime: 0
+  defenseValue: 30
+  maxDurability: 100
+  isShield: 0
+  blockTimeWindow: 0.5
+  parryMultiplier: 0.2
+  blockStaminaCost: 10
+  animationIndex: 0

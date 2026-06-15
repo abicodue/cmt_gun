@@ -1,0 +1,134 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+public class MeleeHitBox : MonoBehaviour
+{
+    [SerializeField] private int damage = 10;
+    [SerializeField] private LayerMask targetLayer;    
+    private HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+    private GameObject owner;
+    private Collider myCollider;
+    private bool isActive = false;
+
+    private void Awake()
+    {
+        owner = transform.root.gameObject;
+        myCollider = GetComponent<Collider>();
+
+        if (myCollider == null)
+        {
+            Debug.LogWarning("[MeleeHitBox] Collider is missing.");
+            return;
+        }
+
+        //Debug.Log($"[MeleeHitBox] Collider found on {gameObject.name}: {myCollider.GetType().Name}");
+
+        myCollider.isTrigger = true;
+        myCollider.enabled = false;
+    }
+
+    public void EnableHitBox()
+    {
+        //Debug.Log("EnableHitBox");
+        isActive = true;
+        hitTargets.Clear();
+
+        if (myCollider != null)
+        {
+            myCollider.enabled = true;
+        }
+    }
+
+    public void DisableHitBox()
+    {
+        //Debug.Log("DisableHitBox");
+        isActive = false;
+
+        if (myCollider != null)
+        {
+            myCollider.enabled = false;
+        }
+
+        hitTargets.Clear();
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        ApplyHitBox(other); 
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        ApplyHitBox(other);
+    }
+
+    private void ApplyHitBox(Collider other)
+    {
+        if (!isActive)
+        {
+            return;
+        }
+
+        if (owner != null && other.transform.root == owner.transform.root)
+        {
+            return;
+        }
+
+        if (((1 << other.gameObject.layer) & targetLayer) == 0)
+        {
+            return;
+        }
+
+        HurtBox hurtBox = other.GetComponent<HurtBox>();
+
+        if (hurtBox == null)
+        {
+            return;
+        }
+
+        IDamageable damageable = hurtBox.Damageable;
+
+        if (damageable == null)
+        {
+            return;
+        }
+
+        if (hitTargets.Contains(damageable))
+        {
+            return;
+        }
+
+        hitTargets.Add(damageable);
+        Debug.Log($"<color=magenta>{transform.root.name}</color> hit <color=cyan>{other.name}</color> <color=white>{damage}</color> Physical");
+        Vector3 hitPoint = other.ClosestPoint(transform.position); // [추가]
+        Vector3 hitNormal = owner != null
+            ? (hitPoint - owner.transform.position).normalized
+            : Vector3.zero; // [추가]
+
+        DamageInfo damageInfo = new DamageInfo // [추가]
+        {
+            RawDamage = damage,
+            Type = DamageType.Melee,
+            Attacker = owner,
+            HitPoint = hitPoint,
+            HitNormal = hitNormal,
+            KnockbackForce = 0f
+        };
+
+        damageable.TakeDamage(damageInfo); // [변경]
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = isActive ? Color.red : Color.blue;
+        Gizmos.matrix = transform.localToWorldMatrix;
+        BoxCollider boxCollider = GetComponent<BoxCollider>();
+        if (boxCollider == null)
+        {
+            return;
+        }        
+
+        Gizmos.DrawWireCube(boxCollider.center, boxCollider.size);
+    }
+}
+

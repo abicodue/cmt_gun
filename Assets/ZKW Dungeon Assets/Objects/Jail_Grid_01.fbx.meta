@@ -1,0 +1,100 @@
+fileFormatVersion: 2
+guid: e63bee64c7ee0524d9fcbd2af3c84e8b
+timeCreated: 1463677699
+licenseType: Store
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: //RootNode
+    100002: steel_bar_bottom
+    100004: steel_bar_mid
+    100006: steel_bar_top
+    100008: steel_bars
+    400000: //RootNode
+    400002: steel_bar_bottom
+    400004: steel_bar_mid
+    400006: steel_bar_top
+    400008: steel_bars
+    2300000: steel_bar_bottom
+    2300002: steel_bar_mid
+    2300004: steel_bar_top
+    2300006: steel_bars
+    3300000: steel_bar_bottom
+    3300002: steel_bar_mid
+    3300004: steel_bar_top
+    3300006: steel_bars
+    4300000: steel_bar_top
+    4300002: steel_bar_bottom
+    4300004: steel_bar_mid
+    4300006: steel_bars
+  materials:
+    importMaterials: 1
+    materialName: 0
+    materialSearch: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleRotations: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 1
+  copyAvatar: 0
+  humanDescription:
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 0
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 63018
+  packageName: Low Poly Dungeon Pack
+  packageVersion: 1.0
+  assetPath: Assets/ZKW Dungeon Assets/Objects/Jail_Grid_01.fbx
+  uploadId: 119255
