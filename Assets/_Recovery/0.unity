@@ -5287,7 +5287,6 @@ MonoBehaviour:
       m_Action: Attack
       m_Flags: 0
     m_Flags: 0
-  attackCooldown: 1
   targetLayer:
     serializedVersion: 2
     m_Bits: 128

@@ -84,18 +84,26 @@ public partial class FireProjectileAction : Action
             selfTransform.rotation = Quaternion.LookRotation(lookDirection);
         }
 
-        // 💡 5. 풀링 시스템에서 투사체 가져오기 (Instantiate 대체)
+        // 💡 5. 다중 풀링 시스템에서 투사체 가져오기 (Instantiate 대체)
         GameObject projectile = null;
-        if (SimpleObjectPool.Instance != null)
+        string poolName = pattern.projectilePrefab.name; // 프리팹 이름을 키값으로 사용
+
+        if (EnemyObjectPoolManager.Instance != null)
         {
-            projectile = SimpleObjectPool.Instance.GetObject();
-            projectile.transform.position = spawnPosition;
-            projectile.transform.rotation = spawnRotation;
+            // 새 매니저에게 자신의 화살 이름을 알려주고 꺼내옴
+            projectile = EnemyObjectPoolManager.Instance.GetObject(poolName);
+            if (projectile != null)
+            {
+                projectile.transform.position = spawnPosition;
+                projectile.transform.rotation = spawnRotation;
+            }
         }
-        else
+        
+        // 씬에 풀 매니저가 없거나 해당 화살 풀이 없으면 임시로 직접 생성 (안전장치)
+        if (projectile == null)
         {
-            // 풀 매니저가 씬에 없을 경우를 대비한 안전장치 (임시 생성)
             projectile = UnityEngine.Object.Instantiate(pattern.projectilePrefab, spawnPosition, spawnRotation);
+            projectile.name = poolName; // 나중에 헷갈리지 않게 이름 통일
         }
 
         // 💡 6. ProjectileBase 초기화 (수명, 데미지 전달용)

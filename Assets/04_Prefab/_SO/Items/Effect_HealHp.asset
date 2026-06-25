@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Effect_HealHp
   m_EditorClassIdentifier: Assembly-CSharp::HealHpEffect
   effectDescription: heal
-  healAmount: 10
+  healAmount: 25

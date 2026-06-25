@@ -1,4 +1,4 @@
-ï»¿using UnityEngine;
+using UnityEngine;
 
 public class ZoneItem : MonoBehaviour
 {
@@ -12,7 +12,7 @@ public class ZoneItem : MonoBehaviour
             return;
         }
 
-        PlayerStatus playerStatus = collision.transform.root.GetComponent<PlayerStatus>();
+        PlayerStatus playerStatus = collision.GetComponentInParent<PlayerStatus>();
 
         if (playerStatus == null)
         {
@@ -30,7 +30,7 @@ public class ZoneItem : MonoBehaviour
         if (hpChange < 0)
         {
             Debug.Log($"<color=cyan>{gameObject.name}</color> dps <color=magenta>{collision.gameObject.name}</color> <color=white>{-hpChange}</color> Magical");
-            DamageInfo damageInfo = new DamageInfo // [ì¶”ê°€]
+            DamageInfo damageInfo = new DamageInfo // [Ãß°¡]
             {
                 RawDamage = -hpChange,
                 Type = DamageType.Magic,
@@ -40,7 +40,7 @@ public class ZoneItem : MonoBehaviour
                 KnockbackForce = 0f
             };
 
-            playerStatus.TakeDamage(damageInfo); // [ë³€ê²½]
+            playerStatus.TakeDamage(damageInfo); // [º¯°æ]
             return true;
         }
         else if (hpChange > 0 && playerStatus.CurrentHp != playerStatus.MaxHp)

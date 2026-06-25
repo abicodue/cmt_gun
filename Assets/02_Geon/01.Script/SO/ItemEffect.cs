@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>
     /// 아이템 사용 시 발동되는 효과의 추상 베이스 SO.
@@ -8,6 +8,15 @@
     {
         [TextArea(2, 4)]
         [SerializeField] private string effectDescription; // 효과 설명 텍스트 (인스펙터에서 편집 가능)
+
+        /// <summary>
+        /// 효과가 현재 적용될 수 있는 상태인지 사전 검사합니다.
+        /// 하나라도 false를 반환하면 해당 아이템의 사용 자체가 취소됩니다.
+        /// </summary>
+        public virtual bool CanApply(GameObject target)
+        {
+            return true;
+        }
 
         /// <summary>
         /// 대상 GameObject에 효과를 적용한다.

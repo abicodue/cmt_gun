@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class PlayerDeathHandler : MonoBehaviour
@@ -6,6 +7,8 @@ public class PlayerDeathHandler : MonoBehaviour
     [SerializeField] private GameObject ui;
     [SerializeField] private Animator animator;
     [SerializeField] private string dieTriggerName = "Die";
+    [SerializeField] private bool loadLastSaveOnDeath = true; // [add]
+    [SerializeField] private float loadLastSaveDelay = 1.5f; // [add]
 
     private int dieTriggerHash;
 
@@ -59,6 +62,14 @@ public class PlayerDeathHandler : MonoBehaviour
             meleeSweepAttack.enabled = false;
         }
 
+        UnarmedComboAttack unarmedComboAttack =
+            GetComponent<UnarmedComboAttack>(); // [add]
+
+        if (unarmedComboAttack != null) // [add]
+        {
+            unarmedComboAttack.enabled = false; // [add]
+        }
+
         InventoryCommandRouter inventoryCommand = GetComponent<InventoryCommandRouter>();
         if (inventoryCommand != null)
         {
@@ -96,6 +107,37 @@ public class PlayerDeathHandler : MonoBehaviour
             ui.SetActive(false);
         }
 
+        if (loadLastSaveOnDeath)
+        {
+            StartCoroutine(LoadLastSaveAfterDelay()); // [add]
+        }
+
         Debug.Log($"<color=red>{gameObject.name}</color> has died");
+    }
+
+    public void RestoreAfterLoad() // [add]
+    {
+        if (ui != null) // [add]
+        {
+            ui.SetActive(true); // [add]
+        }
+    }
+
+    private IEnumerator LoadLastSaveAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(loadLastSaveDelay); // [change]
+
+        GameSaveManager saveManager = GameSaveManager.Instance;
+
+        if (saveManager == null)
+        {
+            saveManager = GameSaveManager.GetOrCreateInstance(); // [change]
+        }
+
+        if (saveManager == null || !saveManager.LoadLastSaveOrInitialState()) // [change]
+        {
+            Debug.LogWarning(
+                "[Death] Failed to load last save or initial state."); // [change]
+        }
     }
 }

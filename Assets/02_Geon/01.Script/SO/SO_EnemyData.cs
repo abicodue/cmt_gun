@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +16,13 @@ using UnityEngine;
         public float cooldown;
         public GameObject projectilePrefab;
         public float projectileSpeed = 15f;
+
+        [Header("=== 공격 연출 (이펙트/사운드) ===")]
+        [Tooltip("공격 시 재생할 효과음")]
+        public AudioClip attackSound;
+        
+        [Tooltip("공격 시 생성할 파티클/이펙트 프리팹")]
+        public GameObject attackEffectPrefab;
     }
 
     [Serializable]
@@ -49,6 +56,16 @@ using UnityEngine;
         [Range(0f, 360f)] public float viewAngle = 120f;
         public LayerMask targetLayer;   // 플레이어 레이어 감지용
         public LayerMask obstacleLayer; // 벽/장애물 가림막 레이어
+
+        [Header("=== 기본 사운드 (Resources 경로) ===")]
+        [Tooltip("몬스터 사망 사운드 (ex: SFX/SlimeDie)")]
+        public string deathSoundPath;
+        [Tooltip("몬스터 피격 사운드 (ex: SFX/SlimeHit)")]
+        public string hitSoundPath;
+        [Tooltip("몬스터 공격 사운드 (ex: SFX/SlimeAttack)")]
+        public string attackSoundPath;
+        [Tooltip("몬스터 이동 사운드 (ex: SFX/SlimeWalk)")]
+        public string walkSoundPath;
 
         [Header("=== 공격 패턴 목록 ===")]
         public List<EnemyAttackPattern> attackPatterns = new List<EnemyAttackPattern>();

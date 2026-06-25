@@ -21,8 +21,8 @@ TagManager:
   - NPC
   - Obstacle
   - EnemyProjectile
-  - 
-  - 
+  - Interactable
+  - Minimap
   - 
   - 
   - 

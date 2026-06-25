@@ -15,12 +15,19 @@ MonoBehaviour:
   itemId: consumable_potion_hp_small
   itemName: "\uC18C\uD615 \uCCB4\uB825 \uD3EC\uC158 "
   itemType: 2
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: -6202940564662568092, guid: 937173201b1a9124082a9939b9bc0b5c, type: 3}
   worldPrefab: {fileID: 0}
   description: "\uBE68\uAC04 \uC0C9\uC758 \uBB3C\uC57D, \uB9DB\uC740 \uC5C6\uC9C0\uB9CC
     \uC0B4\uB824\uBA74 \uBA39\uC5B4\uC57C\uD55C\uB2E4. "
   itemPrice: 50
   maxStack: 20
+  sellPrice: 0
+  canPickup: 1
+  canUse: 1
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
   consumableType: 0
   effectList:
   - {fileID: 11400000, guid: 345aa74f27bb6fd46aa248f21d975ca8, type: 2}

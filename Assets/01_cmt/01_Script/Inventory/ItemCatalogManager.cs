@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /*
-[»èÁ¦] ItemCatalogEntry Ã¼Á¦ Á¦°Å
+[ì‚­ì œ] ItemCatalogEntry ì²´ì œ ì œê±°
 
 using System;
 
@@ -20,9 +20,9 @@ public class ItemCatalogEntry
     public Color iconTint = Color.white;
 
     [NonSerialized]
-    public ItemData sourceData;
+    public SO_ItemData sourceData;
 
-    public static ItemCatalogEntry FromItemData(ItemData data)
+    public static ItemCatalogEntry FromItemData(SO_ItemData data)
     {
         return new ItemCatalogEntry
         {
@@ -45,24 +45,24 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
 {
     [Header("ScriptableObject Item Data")]
     [SerializeField]
-    private ItemData[] itemDataAssets; // [º¯°æ] ItemData SO¸¸ µî·Ï
+    private SO_ItemData[] itemDataAssets; // [ë³€ê²½] ItemData SOë§Œ ë“±ë¡
 
     /*
-    [»èÁ¦] ±âÁ¸ ¼öµ¿ Entry ¹è¿­ Á¦°Å
+    [ì‚­ì œ] ê¸°ì¡´ ìˆ˜ë™ Entry ë°°ì—´ ì œê±°
 
     [SerializeField]
     private ItemCatalogEntry[] itemCatalogEntries;
     */
 
-    // [º¯°æ] ItemCatalogEntry µñ¼Å³Ê¸® ´ë½Å ItemData µñ¼Å³Ê¸® »ç¿ë
-    private readonly Dictionary<string, ItemData> itemDataById = new Dictionary<string, ItemData>();
+    // [ë³€ê²½] ItemCatalogEntry ë”•ì…”ë„ˆë¦¬ ëŒ€ì‹  ItemData ë”•ì…”ë„ˆë¦¬ ì‚¬ìš©
+    private readonly Dictionary<string, SO_ItemData> itemDataById = new Dictionary<string, SO_ItemData>();
 
     private void Awake()
     {
         BuildCatalogDictionary();
     }
 
-    public bool TryGetItemData(string itemId, out ItemData itemData)
+    public bool TryGetItemData(string itemId, out SO_ItemData itemData)
     {
         itemData = null;
 
@@ -86,7 +86,7 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
 
     public int GetMaxStack(string itemId)
     {
-        if (!TryGetItemData(itemId, out ItemData itemData))
+        if (!TryGetItemData(itemId, out SO_ItemData itemData))
         {
             return 0;
         }
@@ -96,7 +96,7 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
 
     public string ResolveDisplayName(string itemId)
     {
-        if (TryGetItemData(itemId, out ItemData itemData))
+        if (TryGetItemData(itemId, out SO_ItemData itemData))
         {
             return itemData.DisplayName;
         }
@@ -104,10 +104,10 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
         return string.IsNullOrWhiteSpace(itemId) ? string.Empty : itemId.Trim();
     }
 
-    // [Ãß°¡] ¾ÆÀÌÄÜÀÌ ÇÊ¿äÇÑ ½ºÅ©¸³Æ®¿¡¼­ Á÷Á¢ ¾µ ¼ö ÀÖÀ½
+    // [ì¶”ê°€] ì•„ì´ì½˜ì´ í•„ìš”í•œ ìŠ¤í¬ë¦½íŠ¸ì—ì„œ ì§ì ‘ ì“¸ ìˆ˜ ìˆìŒ
     public Sprite ResolveIcon(string itemId)
     {
-        if (TryGetItemData(itemId, out ItemData itemData))
+        if (TryGetItemData(itemId, out SO_ItemData itemData))
         {
             return itemData.icon;
         }
@@ -115,10 +115,10 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
         return null;
     }
 
-    // [Ãß°¡]
+    // [ì¶”ê°€]
     public Color ResolveIconTint(string itemId)
     {
-        if (TryGetItemData(itemId, out ItemData itemData))
+        if (TryGetItemData(itemId, out SO_ItemData itemData))
         {
             return itemData.IconTint;
         }
@@ -132,17 +132,17 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
 
         if (itemDataAssets == null || itemDataAssets.Length == 0)
         {
-            Debug.LogWarning("[ItemCatalogManager] µî·ÏµÈ ItemData SO°¡ ¾ø½À´Ï´Ù.");
+            Debug.LogWarning("[ItemCatalogManager] ë“±ë¡ëœ ItemData SOê°€ ì—†ìŠµë‹ˆë‹¤.");
             return;
         }
 
         for (int i = 0; i < itemDataAssets.Length; i++)
         {
-            ItemData itemData = itemDataAssets[i];
+            SO_ItemData itemData = itemDataAssets[i];
 
             if (itemData == null)
             {
-                Debug.LogWarning($"[ItemCatalogManager] itemDataAssets[{i}]°¡ ºñ¾î ÀÖ½À´Ï´Ù.");
+                Debug.LogWarning($"[ItemCatalogManager] itemDataAssets[{i}]ê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
                 continue;
             }
 
@@ -150,19 +150,19 @@ public class ItemCatalogManager : MonoBehaviour, IItemCatalogReader
         }
     }
 
-    private void RegisterItemData(ItemData itemData, int index)
+    private void RegisterItemData(SO_ItemData itemData, int index)
     {
         string normalizedId = itemData.Id;
 
         if (string.IsNullOrWhiteSpace(normalizedId))
         {
-            Debug.LogWarning($"[ItemCatalogManager] itemDataAssets[{index}]ÀÇ itemId°¡ ºñ¾î ÀÖ½À´Ï´Ù.");
+            Debug.LogWarning($"[ItemCatalogManager] itemDataAssets[{index}]ì˜ itemIdê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
             return;
         }
 
         if (itemDataById.ContainsKey(normalizedId))
         {
-            Debug.LogWarning($"[ItemCatalogManager] Áßº¹ itemId ¹ß°ß: {normalizedId}");
+            Debug.LogWarning($"[ItemCatalogManager] ì¤‘ë³µ itemId ë°œê²¬: {normalizedId}");
             return;
         }
 

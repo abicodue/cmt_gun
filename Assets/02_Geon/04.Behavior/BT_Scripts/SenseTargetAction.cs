@@ -43,13 +43,22 @@ public partial class SenseTargetAction : Action
     /// </summary>
     private UnityEngine.GameObject FindPlayerInScene()
     {
-        // 1차: Player 태그로 탐색
+        // 1차: 확실한 조작/이동 주체인 PlayerController3D를 모두 찾고 진짜(PersistentRoot 소속)를 가려냅니다.
+        var controllers = UnityEngine.Object.FindObjectsByType<PlayerController3D>(UnityEngine.FindObjectsInactive.Exclude, UnityEngine.FindObjectsSortMode.None);
+        UnityEngine.GameObject bestPlayer = null;
+        foreach (var c in controllers)
+        {
+            bestPlayer = c.gameObject;
+            if (c.transform.root.name == "PersistentRoot")
+            {
+                break; // PersistentRoot에 속한 녀석이 100% 진짜 플레이어!
+            }
+        }
+        if (bestPlayer != null) return bestPlayer;
+
+        // 2차: 못 찾았을 경우에만 Player 태그로 탐색
         UnityEngine.GameObject player = UnityEngine.GameObject.FindGameObjectWithTag("Player");
         if (player != null) return player;
-
-        // 2차: PlayerInputReader 컴포넌트를 가진 오브젝트 탐색
-        var inputReader = UnityEngine.Object.FindFirstObjectByType<PlayerInputReader>();
-        if (inputReader != null) return inputReader.gameObject;
 
         return null;
     }
@@ -80,6 +89,16 @@ public partial class SenseTargetAction : Action
 
         Transform self = GameObject.transform;
         Transform target = Target.Value.transform;
+
+        // 💡 [추가] 플레이어가 이미 사망했다면(시체라면) 즉시 시야에서 제외하고 어그로를 풉니다!
+        IDamageable targetDamageable = target.GetComponent<IDamageable>();
+        if (targetDamageable != null && targetDamageable.IsDead)
+        {
+            if (CanSeeTarget != null) CanSeeTarget.Value = false;
+            if (DistanceToTarget != null) DistanceToTarget.Value = 9999f;
+            Target.Value = null; // 블랙보드 타겟 초기화
+            return Status.Success;
+        }
 
         // 💡 SO_EnemyData에 통합해둔 기획 데이터를 컨트롤러를 통해 직접 꺼내옵니다.
         float detectRadius = controller.enemyData.detectRadius;
@@ -112,8 +131,8 @@ public partial class SenseTargetAction : Action
                 foreach (var h in hits)
                 {
                     // 자기 자신이나 플레이어를 맞춘 경우는 장애물이 아님!
-                    if (h.collider.gameObject == self.gameObject || h.collider.transform.root.gameObject == self.gameObject ||
-                        h.collider.gameObject == target.gameObject || h.collider.transform.root.gameObject == target.gameObject)
+                    if (h.collider.gameObject == self.gameObject || h.collider.transform.IsChildOf(self) ||
+                        h.collider.gameObject == target.gameObject || h.collider.transform.IsChildOf(target))
                     {
                         continue;
                     }

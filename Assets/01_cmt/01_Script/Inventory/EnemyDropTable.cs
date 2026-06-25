@@ -5,7 +5,7 @@ public class EnemyDropTable : MonoBehaviour
     [System.Serializable]
     public struct DropEntry
     {
-        public ItemData itemData;
+        public SO_ItemData itemData;
         public int amount;
 
         [Range(0f, 100f)]

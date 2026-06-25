@@ -16,29 +16,35 @@ MonoBehaviour:
   enemyName: "\uAD81\uC218 \uC2A4\uCF08\uB808\uD1A4 "
   faction: 0
   enemyRank: 0
-  maxHp: 150
-  moveSpeed: 7
+  maxHp: 100
+  moveSpeed: 5
   patrolSpeed: 4
   chaseSpeed: 5
   detectRadius: 10
-  viewAngle: 156
+  viewAngle: 360
   targetLayer:
     serializedVersion: 2
     m_Bits: 256
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4096
+  deathSoundPath: Geon/SkeletonDie
+  hitSoundPath: Geon/SkeletonGetHit
+  attackSoundPath: Geon/RangedSkeletonAttack
+  walkSoundPath: Geon/SkeletonStep
   attackPatterns:
   - patternName: Shoot1
     attackType: 1
-    damage: 10
+    damage: 20
     attackRange: 8
-    cooldown: 4
+    cooldown: 2
     projectilePrefab: {fileID: 1570623764467321399, guid: 9062962bc4edd1d479d267c439ce8748, type: 3}
     projectileSpeed: 10
+    attackSound: {fileID: 0}
+    attackEffectPrefab: {fileID: 0}
   GetPatrolPosition: []
   dropTable:
-  - itemData: {fileID: 0}
-    minAmount: 0
-    maxAmount: 0
+  - itemData: {fileID: 11400000, guid: 51a4fc87dabbb1a438cda2f130706f7c, type: 2}
+    minAmount: 50
+    maxAmount: 50
     dropChance: 100

@@ -59,12 +59,21 @@ public class EnemySensor : MonoBehaviour
         // 캐싱된 타겟이 파괴/실종되었다면 다시 탐색 (안전장치)
         if (targetPlayer == null)
         {
-            targetPlayer = GameObject.FindGameObjectWithTag("Player");
+            var controllers = Object.FindObjectsByType<PlayerController3D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var c in controllers)
+            {
+                targetPlayer = c.gameObject;
+                if (c.transform.root.name == "PersistentRoot")
+                {
+                    break;
+                }
+            }
+            
             if (targetPlayer == null)
             {
-                var reader = Object.FindFirstObjectByType<PlayerInputReader>();
-                if (reader != null) targetPlayer = reader.gameObject;
+                targetPlayer = GameObject.FindGameObjectWithTag("Player");
             }
+            
             if (targetPlayer != null)
             {
                 controller.SetTarget(targetPlayer.transform);
@@ -76,6 +85,16 @@ public class EnemySensor : MonoBehaviour
         {
             behaviorAgent.BlackboardReference.SetVariableValue("CanSeeTarget", false);
             behaviorAgent.BlackboardReference.SetVariableValue("DistanceToTarget", 9999f);
+            return;
+        }
+
+        // 💡 [추가] 플레이어가 이미 사망했다면(시체라면) 즉시 시야에서 제외하고 어그로를 풉니다!
+        IDamageable targetDamageable = targetPlayer.GetComponent<IDamageable>();
+        if (targetDamageable != null && targetDamageable.IsDead)
+        {
+            behaviorAgent.BlackboardReference.SetVariableValue("CanSeeTarget", false);
+            behaviorAgent.BlackboardReference.SetVariableValue("DistanceToTarget", 9999f);
+            controller.SetTarget(null); // 타겟 캐싱 초기화
             return;
         }
 
@@ -103,8 +122,8 @@ public class EnemySensor : MonoBehaviour
                 bool blocked = false;
                 foreach (var h in hits)
                 {
-                    if (h.collider.gameObject == this.gameObject || h.collider.transform.root.gameObject == this.gameObject ||
-                        h.collider.gameObject == targetPlayer || h.collider.transform.root.gameObject == targetPlayer)
+                    if (h.collider.gameObject == this.gameObject || h.collider.transform.IsChildOf(this.transform) ||
+                        h.collider.gameObject == targetPlayer || h.collider.transform.IsChildOf(targetPlayer.transform))
                     {
                         continue;
                     }
@@ -148,20 +167,43 @@ public class EnemySensor : MonoBehaviour
 
         // 5. BT 강제 인터럽트 (상태 변경 시 재평가)
         float atkRange = (data.attackPatterns != null && data.attackPatterns.Count > 0) ? data.attackPatterns[0].attackRange : 5f;
-        bool inAttackRange = distance <= atkRange;
+        
+        // [버그 수정] 사거리 경계선에서 덜덜거리는 멈칫 현상(Stuttering) 방지를 위해 약간의 여유폭(히스테리시스) 추가
+        float currentThreshold = lastInAttackRange ? (atkRange + 0.5f) : atkRange;
+        bool inAttackRange = distance <= currentThreshold;
 
-        // 현재 애니메이터가 "Attack" 태그 모션을 재생 중인지 확인
+        // 현재 애니메이터가 "Attack" 관련 태그 모션을 재생 중인지 확인
         Animator anim = controller.GetComponentInChildren<Animator>();
-        bool isAttacking = anim != null && anim.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
+        bool isAttacking = false;
+        if (anim != null)
+        {
+            AnimatorStateInfo stateInfo = anim.GetCurrentAnimatorStateInfo(0);
+            foreach (string tag in controller.attackStateTags)
+            {
+                if (stateInfo.IsTag(tag))
+                {
+                    isAttacking = true;
+                    break;
+                }
+            }
+        }
 
         // 공격 중이 아닐 때만 재시작(인터럽트) 허용!
         if (!isAttacking)
         {
             if (visible != lastCanSeeTarget || (visible && inAttackRange != lastInAttackRange))
             {
-                // Debug.Log($"[EnemySensor] ⚠️ 상태 변경 감지! (시야: {lastCanSeeTarget}->{visible}, 공격사거리: {lastInAttackRange}->{inAttackRange}) -> BT 강제 재시작!");
                 lastCanSeeTarget = visible;
                 lastInAttackRange = inAttackRange;
+
+                // [추가됨] BT가 재시작될 때, 기존에 걷고 있던 관성과 잔여 경로를 완벽하게 지워버림!
+                UnityEngine.AI.NavMeshAgent agent = controller.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (agent != null && agent.isOnNavMesh)
+                {
+                    agent.ResetPath();
+                    agent.velocity = Vector3.zero;
+                }
+
                 behaviorAgent.Restart();
             }
         }

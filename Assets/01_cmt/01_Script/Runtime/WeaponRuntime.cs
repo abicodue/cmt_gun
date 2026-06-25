@@ -8,7 +8,6 @@ public class WeaponRuntime
         public SO_WeaponData data { get; private set; }
 
         // 런타임 동적 변수들
-        public int currentAmmo;        // 활일 때 남은 화살 수
         public bool isBlocking;        // 방패일 때 현재 방어 자세 중인지 여부
         public int currentDurability;  // 현재 내구도
 
@@ -16,16 +15,6 @@ public class WeaponRuntime
         {
             this.data = weaponData;
             this.currentDurability = weaponData.maxDurability;
-
-            if (weaponData.requiresAmmo)
-            {
-                this.currentAmmo = weaponData.maxAmmo;
-            }
-        }
-
-        public void ConsumeAmmo()
-        {
-            if (currentAmmo > 0) currentAmmo--;
         }
 
         /// <summary>

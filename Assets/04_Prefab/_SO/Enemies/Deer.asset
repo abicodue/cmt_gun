@@ -16,9 +16,9 @@ MonoBehaviour:
   enemyName: "\uC0AC\uC2B4 "
   faction: 2
   enemyRank: 0
-  maxHp: 100
+  maxHp: 60
   moveSpeed: 0
-  patrolSpeed: 1
+  patrolSpeed: 5
   chaseSpeed: 8
   detectRadius: 12
   viewAngle: 140
@@ -28,6 +28,14 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4096
+  deathSoundPath: Geon/DeerDie
+  hitSoundPath: Geon/DeerGetHit
+  attackSoundPath: 
+  walkSoundPath: Geon/DeerStep
   attackPatterns: []
   GetPatrolPosition: []
-  dropTable: []
+  dropTable:
+  - itemData: {fileID: 11400000, guid: f0322b0075ae8dd42af529debf197e93, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    dropChance: 100

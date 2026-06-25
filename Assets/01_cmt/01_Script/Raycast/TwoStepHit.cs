@@ -76,7 +76,15 @@ public class TPS_TwoStepHit : MonoBehaviour
             hitInfo.HitPoint = other.ClosestPoint(transform.position);
             hitInfo.HitNormal = -moveDirection; // [변경]
 
-            damageable.TakeDamage(hitInfo);
+            float damageAmount = damageable.TakeDamage(hitInfo);
+
+            if (DamageNumberSpawner.Instance != null)
+            {
+                DamageNumberSpawner.Instance.ShowEnemyDamage(
+                    damageable,
+                    other,
+                    damageAmount);
+            }
         }
 
         if (hitEffectPrefab != null)

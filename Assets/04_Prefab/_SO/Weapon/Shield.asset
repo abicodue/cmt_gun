@@ -13,34 +13,36 @@ MonoBehaviour:
   m_Name: Shield
   m_EditorClassIdentifier: Assembly-CSharp::SO_WeaponData
   itemId: weapon_shield-wood
-  itemName: "\uB098\uBB34 \uBC29\uD328 "
+  itemName: 'Wooden Shield '
   itemType: 0
-  itemIcon: {fileID: 0}
-  worldPrefab: {fileID: 0}
-  description: "\uB098\uBB34\uB85C \uB9CC\uB4E0 \uBC29\uD328, \uC0DD\uAC01\uBCF4\uB2E4
-    \uD2BC\uD2BC\uD574\uBCF4\uC778\uB2E4. "
-  itemPrice: 200
+  itemIcon: {fileID: 21300000, guid: 2443471101067a240978d5f0eae1ec98, type: 3}
+  worldPrefab: {fileID: 2076834776003716964, guid: 379fccf404e234647b2f65fda839cad0, type: 3}
+  description: 'A wood made Shield, looks pretty tough. '
+  itemPrice: 300
   maxStack: 20
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
   weaponType: 3
   isMelee: 0
-  equippedPrefab: {fileID: 0}
-  projectilePrefab: {fileID: 0}
   fireSfx: {fileID: 0}
   muzzleVfx: {fileID: 0}
   damage: 0
   attackRange: 0
-  attackSpeed: 0
-  attackCooldown: 0
-  staminaCost: 0
+  staminaCost: 5
+  meleeComboTriggerNames: []
   requiresAmmo: 0
-  maxAmmo: 0
-  ammoItemId: 
   projectileSpeed: 0
   reloadTime: 0
-  defenseValue: 50
+  blockDefense: 50
   maxDurability: 100
   isShield: 1
   blockTimeWindow: 0.5
   parryMultiplier: 0.2
   blockStaminaCost: 10
   animationIndex: 0
+  blockStyle: 3

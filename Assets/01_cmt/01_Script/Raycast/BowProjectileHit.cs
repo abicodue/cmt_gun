@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class BowProjectileHit : MonoBehaviour
 {
-    [SerializeField] private float hitReturnDelay = 0.5f;
+    [SerializeField] private float hitReturnDelay = 5f;
 
     private DamageInfo damageInfo;
     private float lifeTimer;
@@ -59,7 +59,16 @@ public class BowProjectileHit : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Vector3 hitPoint = other.ClosestPoint(transform.position);
+        Vector3 hitPoint = transform.position;
+        try
+        {
+            if (other is BoxCollider || other is SphereCollider || other is CapsuleCollider || (other is MeshCollider mc && mc.convex))
+            {
+                hitPoint = other.ClosestPoint(transform.position);
+            }
+        }
+        catch { }
+
         Vector3 hitNormal = GetHitNormal();
 
         HandleHit(other, hitPoint, hitNormal);
@@ -110,7 +119,15 @@ public class BowProjectileHit : MonoBehaviour
             hitInfo.HitPoint = hitPoint;
             hitInfo.HitNormal = hitNormal;
 
-            damageable.TakeDamage(hitInfo);
+            float damageAmount = damageable.TakeDamage(hitInfo);
+
+            if (DamageNumberSpawner.Instance != null)
+            {
+                DamageNumberSpawner.Instance.ShowEnemyDamage(
+                    damageable,
+                    other,
+                    damageAmount);
+            }
         }
     }
 

@@ -39,6 +39,10 @@ public class EnemyController : MonoBehaviour
     [Tooltip("피격 시 무조건 도망가는 시간 (초)")]
     [SerializeField] private float hitAggroDuration = 5.0f;
 
+    [Header("=== 전투/모션 설정 ===")]
+    [Tooltip("이 태그들이 애니메이터 상태에 있으면 '공격 중(회전 불가)'으로 간주합니다.")]
+    public List<string> attackStateTags = new List<string> { "Attack", "FrontLightning", "AoE_Attack", "Attack_Melee" };
+
     // ─── AI 세팅 ───
     private BehaviorGraphAgent behaviorAgent;
 
@@ -47,6 +51,10 @@ public class EnemyController : MonoBehaviour
     private Rigidbody rb;
     private UnityEngine.AI.NavMeshAgent navAgent;
     private Animator animator;
+
+    // ─── 회전 고정(Rotation Lock) 상태 ───
+    private bool isRotationLocked = false;
+    private Quaternion lockedRotation;
 
     // ─── Faction 상태 ───
     private bool isProvoked;
@@ -109,7 +117,17 @@ public class EnemyController : MonoBehaviour
     // ───────────────────────────────────────────
     //  메인 루프
     // ───────────────────────────────────────────
+    private void LateUpdate()
+    {
+        // 공격 모션 중이라면 다른 모든 로직(Behavior Tree 등)이 회전시킨 값을 무시하고, 
+        // 공격을 결심했던 첫 프레임의 방향으로 강제 고정시킵니다.
+        if (isRotationLocked)
+        {
+            transform.rotation = lockedRotation;
+        }
+    }
 
+    // 디버그 로그용 타이머
     private float navDebugTimer = 0f;
 
     private void Update()
@@ -121,31 +139,48 @@ public class EnemyController : MonoBehaviour
         // 애니메이션 이동속도 동기화
         if (navAgent != null && animator != null)
         {
-            animator.SetFloat("MoveSpeed", navAgent.velocity.magnitude);
+            float speed = navAgent.velocity.magnitude;
+            animator.SetFloat("MoveSpeed", speed);
         }
 
-        // [버그 수정] 애니메이터가 공격 모션을 재생 중이면 행동 트리의 이동 명령을 무시하고 강제 정지!
+        // [버그 수정] 애니메이터가 공격 모션을 재생 중이거나, 곧 넘어갈 예정(트랜지션)이면 이동 강제 정지!
         if (animator != null && navAgent != null && navAgent.isOnNavMesh)
         {
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            if (stateInfo.IsTag("Attack"))
+            AnimatorStateInfo nextStateInfo = animator.GetNextAnimatorStateInfo(0);
+
+            // attackStateTags 리스트에 있는 태그 중 하나라도 일치하면 공격 중인 것으로 간주!
+            bool isAttacking = false;
+            foreach (string tag in attackStateTags)
+            {
+                if (stateInfo.IsTag(tag) || nextStateInfo.IsTag(tag))
+                {
+                    isAttacking = true;
+                    break;
+                }
+            }
+
+            if (isAttacking)
             {
                 navAgent.isStopped = true;
                 navAgent.velocity = Vector3.zero;
+                navAgent.updateRotation = false; // 네비메시에 의한 자동 회전 완벽 차단
 
-                // [추가됨] 공격 모션 중에도 계속해서 플레이어를 부드럽게 쳐다보도록 강제 보정!
-                if (PlayerTransform != null)
+                // 공격이 시작된 '첫 프레임'의 방향을 영구 저장(Lock)
+                if (!isRotationLocked)
                 {
-                    Vector3 lookDir = PlayerTransform.position - transform.position;
-                    lookDir.y = 0; // 위아래로 고개가 꺾이지 않도록 방지
-                    if (lookDir.sqrMagnitude > 0.001f)
-                    {
-                        // 부드럽게 회전 (Time.deltaTime * 5f 속도)
-                        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDir), Time.deltaTime * 5f);
-                    }
+                    isRotationLocked = true;
+                    lockedRotation = transform.rotation;
                 }
-
+                
                 return; // 💡 여기서 Update를 완전히 빠져나가서 다른 이동 로직 개입을 원천 차단
+            }
+            else
+            {
+                // 공격 모션이 완전히 끝났다면 브레이크와 로테이션 락을 풀어줍니다.
+                navAgent.isStopped = false;
+                navAgent.updateRotation = true;
+                isRotationLocked = false;
             }
         }
 
@@ -230,8 +265,16 @@ public class EnemyController : MonoBehaviour
 
         if (behaviorAgent != null && behaviorAgent.BlackboardReference != null)
         {
+            bool isAlreadyFighting = false;
+            behaviorAgent.BlackboardReference.GetVariableValue("CanSeeTarget", out isAlreadyFighting);
+
             behaviorAgent.BlackboardReference.SetVariableValue("CanSeeTarget", true);
-            behaviorAgent.Restart();
+
+            // [버그 수정] 이미 플레이어를 보고 싸우고 있는 중이라면 AI를 재시작하지 않음 (무한 스턴 방지)
+            if (!isAlreadyFighting)
+            {
+                behaviorAgent.Restart();
+            }
         }
     }
 
@@ -316,6 +359,13 @@ public class EnemyController : MonoBehaviour
             behaviorAgent.BlackboardReference.SetVariableValue("SelfAnimator", animator);
         }
 
+        // [버그 수정] 태어나자마자 무조건 스킬을 난사하는 것을 방지하기 위해 쿨타임 변수를 현재 시간(Time.time)으로 강제 덮어씌웁니다.
+        // 변수명이 블랙보드와 정확히 일치해야 합니다! (사진에 나와있는 이름 그대로 적용)
+        behaviorAgent.BlackboardReference.SetVariableValue("LastAoETime", Time.time);
+        behaviorAgent.BlackboardReference.SetVariableValue("LastLightningTime", Time.time);
+        behaviorAgent.BlackboardReference.SetVariableValue("LastMeleeTime", Time.time);
+        behaviorAgent.BlackboardReference.SetVariableValue("LastSkillTime", Time.time);
+
         // Debug.Log($"[{enemyData.enemyName}] AI 블랙보드 올인원 동기화 완료! (Target 자동 할당됨)");
     }
 
@@ -328,15 +378,23 @@ public class EnemyController : MonoBehaviour
     /// </summary>
     private void FindPlayer()
     {
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        GameObject playerObj = null;
 
+        // 1차: 확실한 조작/이동 주체인 PlayerController3D를 모두 찾고 진짜(PersistentRoot 소속)를 가려냅니다.
+        var controllers = Object.FindObjectsByType<PlayerController3D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (var c in controllers)
+        {
+            playerObj = c.gameObject;
+            if (c.transform.root.name == "PersistentRoot")
+            {
+                break; // PersistentRoot에 속한 녀석이 100% 진짜 플레이어!
+            }
+        }
+
+        // 2차: 못 찾았을 경우에만 태그로 탐색 (가짜 플레이어 방지)
         if (playerObj == null)
         {
-            var inputReader = Object.FindFirstObjectByType<PlayerInputReader>();
-            if (inputReader != null)
-            {
-                playerObj = inputReader.gameObject;
-            }
+            playerObj = GameObject.FindGameObjectWithTag("Player");
         }
 
         if (playerObj != null)
@@ -431,6 +489,17 @@ public class EnemyController : MonoBehaviour
     // ───────────────────────────────────────────
     //  에디터 시각화 (기즈모)
     // ───────────────────────────────────────────
+
+    /// <summary>
+    /// 애니메이션 이벤트에서 발소리를 재생하기 위해 호출
+    /// </summary>
+    public void PlayFootstepSound()
+    {
+        if (enemyData != null && !string.IsNullOrEmpty(enemyData.walkSoundPath) && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFXAtPoint(enemyData.walkSoundPath, transform.position);
+        }
+    }
 
 #if UNITY_EDITOR
     private void OnDrawGizmos()

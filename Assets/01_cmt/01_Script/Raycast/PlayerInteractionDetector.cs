@@ -12,7 +12,7 @@ public class PlayerInteractionDetector : MonoBehaviour
     private LayerMask m_detectionMask;
 
     [SerializeField]
-    private float m_distance = 2.0f;
+    private float m_distance = 3.5f;
 
     [SerializeField]
     private GameObject actor;
@@ -24,7 +24,7 @@ public class PlayerInteractionDetector : MonoBehaviour
     private Transform cameraPivot;
 
     [SerializeField]
-    private Transform aimPivot; // [Ãß°¡]
+    private Transform aimPivot; // [ì¶”ê°€]
 
     private GameObject currentTarget;
     private GameObject previousTarget;
@@ -33,8 +33,10 @@ public class PlayerInteractionDetector : MonoBehaviour
 
     private Shop currentShop;
 
-    // ÇöÀç Raycast ´ë»ó¿¡¼­ Ã£Àº IInteractable Ä³½Ì
+    // í˜„ì¬ Raycast ëŒ€ìƒì—ì„œ ì°¾ì€ IInteractable ìºì‹±
     private IInteractable currentInteractable;
+
+
 
     public GameObject CurrentTarget => currentTarget;
     public WorldItem CurrentWorldItem => currentWorldItem;
@@ -57,7 +59,7 @@ public class PlayerInteractionDetector : MonoBehaviour
 
         if (aimPivot == null && m_cam != null)
         {
-            aimPivot = m_cam.transform.parent; // [Ãß°¡]
+            aimPivot = m_cam.transform.parent; // [ì¶”ê°€]
         }
 
         if (cameraPivot == null && m_cam != null)
@@ -74,12 +76,12 @@ public class PlayerInteractionDetector : MonoBehaviour
 
         DebugTarget();
 
-        // [Ãß°¡] EÅ° ÀÔ·Â ½Ã ¹ü¿ë IInteractable ½ÇÇà (¾ÆÀÌÅÛ/»óÁ¡Àº °³º° ¶ó¿ìÅÍ°¡ Ã³¸®ÇÏ¹Ç·Î Á¦¿Ü)
+        // [ì¶”ê°€] Eí‚¤ ì…ë ¥ ì‹œ ë²”ìš© IInteractable ì‹¤í–‰ (ì•„ì´í…œ/ìƒì ì€ ê°œë³„ ë¼ìš°í„°ê°€ ì²˜ë¦¬í•˜ë¯€ë¡œ ì œì™¸)
         if (inputReader != null && inputReader.InteractPressedThisFrame)
         {
             if (currentInteractable != null)
             {
-                // WorldItem°ú ShopÀº ±âÁ¸ ½ºÅ©¸³Æ®(ItemPickupCollector µî)¿¡¼­ Ã³¸®ÇÏ¹Ç·Î Áßº¹ ¹æÁö
+                // WorldItemê³¼ Shopì€ ê¸°ì¡´ ìŠ¤í¬ë¦½íŠ¸(ItemPickupCollector ë“±)ì—ì„œ ì²˜ë¦¬í•˜ë¯€ë¡œ ì¤‘ë³µ ë°©ì§€
                 if (!(currentInteractable is WorldItem) && !(currentInteractable is Shop))
                 {
                     if (currentInteractable.CanInteract(Actor))
@@ -103,13 +105,13 @@ public class PlayerInteractionDetector : MonoBehaviour
 
         float cameraOffset = 0f;
 
-        Transform distancePivot = aimPivot != null ? aimPivot : cameraPivot; // [Ãß°¡]
+        Transform distancePivot = aimPivot != null ? aimPivot : cameraPivot; // [ì¶”ê°€]
 
         if (distancePivot != null)
         {
             cameraOffset = Vector3.Distance(
                 m_cam.transform.position,
-                distancePivot.position); // [º¯°æ]
+                distancePivot.position); // [ë³€ê²½]
         }
 
         float rayDistance = cameraOffset + m_distance;
@@ -131,11 +133,11 @@ public class PlayerInteractionDetector : MonoBehaviour
         */
 
         /*
-        // Trigger Collider¸¦ ¹«½ÃÇÏ´ø ¹æ½Ä
+        // Trigger Colliderë¥¼ ë¬´ì‹œí•˜ë˜ ë°©ì‹
         if (Physics.Raycast(_ray, out RaycastHit hit, m_distance, m_interactableMask, QueryTriggerInteraction.Ignore))
         */
 
-        // Trigger Colliderµµ RayCast·Î °¨Áö
+        // Trigger Colliderë„ RayCastë¡œ ê°ì§€
         if (Physics.Raycast(
                 ray,
                 out RaycastHit hit,
@@ -176,7 +178,7 @@ public class PlayerInteractionDetector : MonoBehaviour
         }
 
 
-        Debug.DrawRay(ray.origin, ray.direction * rayDistance, Color.magenta);
+        Debug.DrawRay(ray.origin, ray.direction * rayDistance, Color.magenta); // [ë³€ê²½] ì‹¤ì œ ê²€ì¶œ Ray ì „ì²´ í‘œì‹œ
 
         return null;
     }
@@ -229,22 +231,22 @@ public class PlayerInteractionDetector : MonoBehaviour
 
         previousTarget = currentTarget;
 
-        // IInteractable Àû¿ë ¾ÈÇßÀ»¶§ ¹öÀü
+        // IInteractable ì ìš© ì•ˆí–ˆì„ë•Œ ë²„ì „
         /*
         if (currentWorldItem != null)
         {
             if (currentWorldItem.CanPickup)
             {
-                Debug.Log($"[{interactKey}] È¹µæÇÏ±â: {currentWorldItem.DisplayName} / {currentWorldItem.Description}");
+                Debug.Log($"[{interactKey}] íšë“í•˜ê¸°: {currentWorldItem.DisplayName} / {currentWorldItem.Description}");
             }
             else
             {
-                Debug.Log($"È¹µæ ºÒ°¡: {currentWorldItem.DisplayName}");
+                Debug.Log($"íšë“ ë¶ˆê°€: {currentWorldItem.DisplayName}");
             }
         }
         else if (currentShop != null)
         {
-            Debug.Log($"[{interactKey}] »óÁ¡ ¿­±â: {currentShop.name}");
+            Debug.Log($"[{interactKey}] ìƒì  ì—´ê¸°: {currentShop.name}");
         }
         else if (currentTarget != null)
         {

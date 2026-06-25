@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 988bd1f1e8c051e428bd9a3e0dc0483b, type: 3}
+  m_Name: Boss
+  m_EditorClassIdentifier: Assembly-CSharp::SO_EnemyData
+  enemyId: boss_Eikthyr
+  enemyName: Eikthyr
+  faction: 0
+  enemyRank: 2
+  maxHp: 500
+  moveSpeed: 7
+  patrolSpeed: 7
+  chaseSpeed: 7
+  detectRadius: 30
+  viewAngle: 360
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 256
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4096
+  deathSoundPath: 
+  hitSoundPath: 
+  attackSoundPath: 
+  walkSoundPath: 
+  attackPatterns:
+  - patternName: Boss_Melee
+    attackType: 0
+    damage: 100
+    attackRange: 7
+    cooldown: 0
+    projectilePrefab: {fileID: 0}
+    projectileSpeed: 0
+    attackSound: {fileID: 0}
+    attackEffectPrefab: {fileID: 0}
+  - patternName: Boss_Ranged
+    attackType: 1
+    damage: 125
+    attackRange: 15
+    cooldown: 0
+    projectilePrefab: {fileID: 0}
+    projectileSpeed: 0
+    attackSound: {fileID: 0}
+    attackEffectPrefab: {fileID: 0}
+  - patternName: Boss_AoE
+    attackType: 2
+    damage: 150
+    attackRange: 10
+    cooldown: 0
+    projectilePrefab: {fileID: 0}
+    projectileSpeed: 0
+    attackSound: {fileID: 0}
+    attackEffectPrefab: {fileID: 0}
+  GetPatrolPosition: []
+  dropTable: []

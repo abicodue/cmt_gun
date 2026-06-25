@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 using UnityEngine.Serialization;
 using System;
@@ -9,6 +9,7 @@ public class BowAttack : MonoBehaviour
     [SerializeField] private Camera aimCamera;
     [SerializeField] private Animator animator;
     [SerializeField] private PlayerStatus playerStatus;
+    [SerializeField] private Inventory inventory; // [add]
     [SerializeField] private Transform muzzlePoint;
     [SerializeField] private SimpleObjectPool projectilePool;
 
@@ -32,13 +33,13 @@ public class BowAttack : MonoBehaviour
     [SerializeField] private string bowReleaseTriggerName = "BowRelease";
     [SerializeField] private string locomotionStateName = "Locomotion";
     [SerializeField] private float cancelCrossFadeDuration = 0.1f;
-    [SerializeField] private float releaseAnimationLockDuration = 0.25f;
+    [SerializeField] private float releaseAnimationLockDuration = 1f; // [change]
 
     [Header("Charge Crosshair")]
     [SerializeField] private RectTransform chargeCrosshair;
     [SerializeField] private CanvasGroup chargeCrosshairCanvasGroup;
-    [SerializeField] private Vector2 maxCrosshairSize = new Vector2(120f, 120f);
-    [SerializeField] private Vector2 minCrosshairSize = new Vector2(35f, 35f);
+    [SerializeField] private Vector2 maxCrosshairSize = new Vector2(160f, 160f);
+    [SerializeField] private Vector2 minCrosshairSize = new Vector2(40f, 40f);
 
     [Header("Fallback")]
     [SerializeField] private float fallbackProjectileSpeed = 20f;
@@ -51,12 +52,17 @@ public class BowAttack : MonoBehaviour
     [SerializeField] private float projectileTrailStartWidth = 0.08f;
     [SerializeField] private float projectileTrailEndWidth = 0.01f;
 
+    private static readonly bool showBowDebugLog = false; // [change]
+
     private WeaponRuntime weaponRuntime;
     private SO_WeaponData weaponData;
     private GameObject weaponObject;
     private float chargeTimer;
     private bool isCharging;
     private bool hasPendingShot;
+    private bool hasFiredCurrentRelease; // [add]
+    private int shotSequence; // [add]
+    private int currentReleaseShotSequence; // [add]
     private float pendingChargeRatio;
     private int bowChargingBoolHash;
     private int bowReleaseTriggerHash;
@@ -64,8 +70,15 @@ public class BowAttack : MonoBehaviour
     private static Material projectileTrailMaterial;
 
     public bool IsCharging => isCharging;
+    public bool IsBusy => // [add]
+        isCharging ||
+        hasPendingShot ||
+        releaseEndCoroutine != null;
     public event Action OnAttackStarted;
     public event Action OnAttackEnded;
+
+    private float ReleaseAnimationFailSafeDuration =>
+        Mathf.Max(1f, releaseAnimationLockDuration); // [add]
 
     private float ChargeRatio
     {
@@ -117,6 +130,11 @@ public class BowAttack : MonoBehaviour
             playerStatus = GetComponent<PlayerStatus>();
         }
 
+        if (inventory == null)
+        {
+            EnsureInventoryReference(); // [change]
+        }
+
         bowChargingBoolHash =
             Animator.StringToHash(bowChargingBoolName);
 
@@ -136,6 +154,7 @@ public class BowAttack : MonoBehaviour
     private void OnDisable()
     {
         bool wasWaitingForReleaseEnd = releaseEndCoroutine != null;
+        bool wasWaitingForFireEvent = hasPendingShot; // [change]
 
         CancelCharge();
 
@@ -143,6 +162,10 @@ public class BowAttack : MonoBehaviour
         {
             StopReleaseEndCoroutine();
             OnAttackEnded?.Invoke();
+        }
+        else if (wasWaitingForFireEvent)
+        {
+            OnAttackEnded?.Invoke(); // [add]
         }
     }
 
@@ -165,7 +188,9 @@ public class BowAttack : MonoBehaviour
         weaponData = null;
         weaponObject = null;
         muzzlePoint = null;
+        CompletePendingShotIfWaiting(); // [add]
         ClearPendingShot();
+        CompleteReleaseEndIfWaiting(); // [add]
         CancelCharge();
     }
 
@@ -177,17 +202,35 @@ public class BowAttack : MonoBehaviour
 
     public bool BeginCharge()
     {
+        if (IsBusy)
+        {
+            return false; // [add]
+        }
+
         if (!CanStartAttack())
         {
             return false;
         }
 
-        StopReleaseEndCoroutine();
+        CompleteReleaseEndIfWaiting(); // [add]
+
+        if (SoundManager.Instance != null) // [add]
+        {
+            SoundManager.Instance.PlaySFXAtPoint(
+                ResourcePaths.Sounds.BowDraw,
+                transform.position,
+                1.35f,
+                UnityEngine.Random.Range(0.95f, 1.05f)); // [add]
+        }
+
         chargeTimer = 0f;
+        hasFiredCurrentRelease = false; // [add]
+        currentReleaseShotSequence = 0; // [add]
         isCharging = true;
         SetBowChargingAnimation(true);
         UpdateChargeCrosshair(0f);
         ShowChargeCrosshair();
+        LogBowDebug("BeginCharge"); // [add]
         OnAttackStarted?.Invoke();
         return true;
     }
@@ -221,33 +264,70 @@ public class BowAttack : MonoBehaviour
         isCharging = false;
         hasPendingShot = true;
         pendingChargeRatio = chargeRatio;
+        currentReleaseShotSequence = ++shotSequence; // [add]
+        LogBowDebug(
+            $"ReleaseChargedShot seq:{currentReleaseShotSequence} " +
+            $"charge:{chargeRatio:F2}"); // [add]
         SetBowChargingAnimation(false);
         TriggerBowReleaseAnimation();
         HideChargeCrosshair();
-
-        return true;
+        return FireReleasedProjectile(); // [change]
     }
 
-    public void FirePendingProjectileFromAnimationEvent()
+    private bool FireReleasedProjectile()
     {
-        if (!hasPendingShot)
+        if (!hasPendingShot || hasFiredCurrentRelease) // [change]
         {
-            return;
+            LogBowDebug(
+                $"FireReleasedProjectile skipped " +
+                $"pending:{hasPendingShot} " +
+                $"fired:{hasFiredCurrentRelease} " +
+                $"seq:{currentReleaseShotSequence}"); // [add]
+            return false; // [change]
         }
 
+        hasFiredCurrentRelease = true; // [add]
         float chargeRatio = pendingChargeRatio;
         ClearPendingShot();
+        LogBowDebug(
+            $"FireReleasedProjectile start " +
+            $"seq:{currentReleaseShotSequence}"); // [add]
 
         bool fired = Fire(chargeRatio);
 
         if (fired)
         {
+            if (SoundManager.Instance != null) // [add]
+            {
+                SoundManager.Instance.PlaySFXAtPoint(
+                    ResourcePaths.Sounds.BowRelease,
+                    transform.position,
+                    1f,
+                    UnityEngine.Random.Range(0.95f, 1.05f)); // [add]
+            }
+
+            LogBowDebug(
+                $"FireReleasedProjectile success " +
+                $"seq:{currentReleaseShotSequence}"); // [add]
             StartReleaseEndCoroutine();
+            return true; // [add]
         }
         else
         {
+            LogBowDebug(
+                $"FireReleasedProjectile failed " +
+                $"seq:{currentReleaseShotSequence}"); // [add]
             OnAttackEnded?.Invoke();
+            return false; // [add]
         }
+    }
+
+    public void EndReleaseAnimation()
+    {
+        LogBowDebug(
+            $"EndReleaseAnimation " +
+            $"seq:{currentReleaseShotSequence}"); // [add]
+        CompleteReleaseEndIfWaiting(); // [add]
     }
 
     public void CancelCharge()
@@ -286,9 +366,9 @@ public class BowAttack : MonoBehaviour
             return false;
         }
 
-        if (weaponData.requiresAmmo && weaponRuntime.currentAmmo <= 0)
+        if (weaponData.requiresAmmo && !HasRequiredAmmo())
         {
-            Debug.Log($"Arrow is missing. Required ammo ID: {weaponData.ammoItemId}");
+            Debug.Log("[BowAttack] Arrow is missing.");
             return false;
         }
 
@@ -358,6 +438,9 @@ public class BowAttack : MonoBehaviour
 
         if (projectileRigidbody != null)
         {
+            // [Fix] Ensure the rigidbody is not kinematic before setting linearVelocity
+            projectileRigidbody.isKinematic = false;
+            
             projectileRigidbody.linearVelocity = Vector3.zero;
             projectileRigidbody.angularVelocity = Vector3.zero;
 
@@ -380,12 +463,99 @@ public class BowAttack : MonoBehaviour
 
         if (weaponData.requiresAmmo)
         {
-            weaponRuntime.ConsumeAmmo();
+            if (!TryConsumeRequiredAmmo()) // [change]
+            {
+                LogBowDebug(
+                    $"TryConsumeRequiredAmmo failed " +
+                    $"seq:{currentReleaseShotSequence}"); // [add]
+                pool.ReturnObject(projectile);
+                return false;
+            }
         }
 
         weaponRuntime.ReduceDurability(1);
 
         return true;
+    }
+
+    private bool HasRequiredAmmo()
+    {
+        if (weaponData == null || !weaponData.requiresAmmo)
+        {
+            return true;
+        }
+
+        if (inventory == null)
+        {
+            EnsureInventoryReference(); // [change]
+        }
+
+        if (inventory == null)
+        {
+            Debug.LogWarning("[BowAttack] Inventory reference is missing.");
+            return false;
+        }
+
+        return inventory.TryFindFirstItemIdByType(
+            ItemType.Arrow,
+            out _); // [change]
+    }
+
+    private bool TryConsumeRequiredAmmo()
+    {
+        if (weaponData == null || !weaponData.requiresAmmo)
+        {
+            return true;
+        }
+
+        if (!HasRequiredAmmo())
+        {
+            return false;
+        }
+
+        if (!inventory.TryFindFirstItemIdByType(
+            ItemType.Arrow,
+            out string arrowItemId))
+        {
+            return false;
+        }
+
+        int beforeCount = inventory.GetItemCount(arrowItemId); // [add]
+        bool removed = inventory.TryRemoveItems(arrowItemId, 1); // [change]
+        int afterCount = inventory.GetItemCount(arrowItemId); // [add]
+
+        LogBowDebug(
+            $"ConsumeArrow seq:{currentReleaseShotSequence} " +
+            $"item:{arrowItemId} " +
+            $"before:{beforeCount} " +
+            $"after:{afterCount} " +
+            $"removed:{removed}"); // [add]
+
+        return removed;
+    }
+
+    private void EnsureInventoryReference()
+    {
+        if (inventory != null)
+        {
+            return;
+        }
+
+        inventory = GetComponent<Inventory>();
+
+        if (inventory != null)
+        {
+            return;
+        }
+
+        inventory = GetComponentInParent<Inventory>();
+
+        if (inventory != null)
+        {
+            return;
+        }
+
+        inventory = FindFirstObjectByType<Inventory>();
     }
 
     private void AttachProjectileTrail(GameObject projectile)
@@ -492,7 +662,7 @@ public class BowAttack : MonoBehaviour
     {
         StopReleaseEndCoroutine();
 
-        if (releaseAnimationLockDuration <= 0f)
+        if (ReleaseAnimationFailSafeDuration <= 0f) // [change]
         {
             OnAttackEnded?.Invoke();
             return;
@@ -512,6 +682,28 @@ public class BowAttack : MonoBehaviour
         releaseEndCoroutine = null;
     }
 
+    private void CompleteReleaseEndIfWaiting()
+    {
+        if (releaseEndCoroutine == null)
+        {
+            return;
+        }
+
+        StopReleaseEndCoroutine();
+        OnAttackEnded?.Invoke(); // [add]
+    }
+
+    private void CompletePendingShotIfWaiting()
+    {
+        if (!hasPendingShot) // [change]
+        {
+            return;
+        }
+
+        ClearPendingShot();
+        OnAttackEnded?.Invoke(); // [add]
+    }
+
     private void ClearPendingShot()
     {
         hasPendingShot = false;
@@ -520,10 +712,24 @@ public class BowAttack : MonoBehaviour
 
     private IEnumerator EndAttackAfterDelay()
     {
-        yield return new WaitForSeconds(releaseAnimationLockDuration);
+        yield return new WaitForSeconds(
+            ReleaseAnimationFailSafeDuration); // [change]
 
         releaseEndCoroutine = null;
+        LogBowDebug(
+            $"ReleaseFailSafeEnd " +
+            $"seq:{currentReleaseShotSequence}"); // [add]
         OnAttackEnded?.Invoke();
+    }
+
+    private void LogBowDebug(string message)
+    {
+        if (!showBowDebugLog)
+        {
+            return;
+        }
+
+        Debug.Log($"[BowAttackDebug] {message}");
     }
 
     private Vector3 ResolveAimPoint()
@@ -653,6 +859,11 @@ public class BowAttack : MonoBehaviour
         GameObject attacker = transform.root != null
             ? transform.root.gameObject
             : gameObject;
+        if (attacker != null && attacker.name == "PersistentRoot")
+        {
+            var pc = GetComponentInParent<PlayerController3D>();
+            if (pc != null) attacker = pc.gameObject;
+        }
 
         DamageInfo damageInfo = new DamageInfo
         {
@@ -766,7 +977,7 @@ public class BowAttack : MonoBehaviour
     {
         Transform spawnPoint = ActiveMuzzlePoint;
 
-        if (spawnPoint == null)
+        if (spawnPoint == null || !spawnPoint.gameObject.activeInHierarchy)
         {
             return;
         }

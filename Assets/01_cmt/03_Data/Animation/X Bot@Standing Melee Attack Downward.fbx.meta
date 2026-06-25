@@ -62,14 +62,14 @@ ModelImporter:
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.62872624
+      - time: 0.58140117
         functionName: EndSweep
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.8292683
+      - time: 1
         functionName: EndAttack
         data: 
         objectReferenceParameter: {instanceID: 0}

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc4cb96bff93e044da438811d05284e4, type: 3}
+  m_Name: Coin
+  m_EditorClassIdentifier: Assembly-CSharp::SO_ConsumableData
+  itemId: item_coin
+  itemName: "\uAE08\uD654 "
+  itemType: 2
+  itemIcon: {fileID: -5167353112666354359, guid: 215687feeab0b7445b4a1cd86c82c2e1, type: 3}
+  worldPrefab: {fileID: 8516786005925837427, guid: d8e7d682c212c1741adfb76957f48a72, type: 3}
+  description: "\uC0C1\uC810\uC744 \uC774\uC6A9\uD558\uB294\uB370 \uC4F0\uC774\uB294
+    \uB3D9\uC804."
+  itemPrice: 0
+  maxStack: 100
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
+  consumableType: 0
+  effectList: []

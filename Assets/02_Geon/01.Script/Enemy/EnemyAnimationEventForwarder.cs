@@ -7,14 +7,17 @@ using UnityEngine;
 public class EnemyAnimationEventForwarder : MonoBehaviour
 {
     private EnemyCombat enemyCombat;
+    private BossCombat_Eikthyr bossCombat; // 보스 전용 컴포넌트 추가
 
     private void Awake()
     {
         // 최상위 혹은 부모 객체에 있는 EnemyCombat 컴포넌트를 찾아옵니다.
         enemyCombat = GetComponentInParent<EnemyCombat>();
-        if (enemyCombat == null)
+        bossCombat = GetComponentInParent<BossCombat_Eikthyr>(); // 보스인 경우 찾아옴
+
+        if (enemyCombat == null && bossCombat == null)
         {
-            Debug.LogWarning($"[EnemyAnimationEventForwarder] 부모 객체에서 EnemyCombat 컴포넌트를 찾을 수 없습니다! ({gameObject.name})");
+            Debug.LogWarning($"[EnemyAnimationEventForwarder] 부모 객체에서 전투 컴포넌트(EnemyCombat 또는 BossCombat)를 찾을 수 없습니다! ({gameObject.name})");
         }
     }
 
@@ -31,10 +34,21 @@ public class EnemyAnimationEventForwarder : MonoBehaviour
     /// </summary>
     public void DisableAttack()
     {
-        if (enemyCombat != null)
+        Debug.Log("[디버그] 1. 애니메이션 이벤트(DisableAttack)가 발생했습니다!");
+        if (bossCombat != null)
         {
-            // 거리 기반 데미지 로직 실행
+            // 보스용 근접 공격 실행
+            Debug.Log("[디버그] 2. BossCombat으로 이벤트를 전달합니다.");
+            bossCombat.OnMeleeRamEvent();
+        }
+        else if (enemyCombat != null)
+        {
+            // 일반 몬스터용 거리 기반 데미지 로직 실행
             enemyCombat.OnMeleeAttackEvent();
+        }
+        else
+        {
+            Debug.LogError("[디버그] 전투 컴포넌트(EnemyCombat 또는 BossCombat)를 찾을 수 없습니다!");
         }
     }
 
@@ -65,6 +79,61 @@ public class EnemyAnimationEventForwarder : MonoBehaviour
         if (enemyCombat != null)
         {
             enemyCombat.OnDrawBowEvent();
+        }
+    }
+
+    /// <summary>
+    /// 보스 원거리 번개 발사 전조(차징) 이펙트 포워딩
+    /// </summary>
+    public void OnChargeStartEvent()
+    {
+        if (bossCombat != null)
+        {
+            bossCombat.OnChargeStartEvent();
+        }
+    }
+
+    /// <summary>
+    /// 보스 광역기(AoE) 전조(차징) 이펙트 포워딩
+    /// </summary>
+    public void OnAoEChargeStartEvent()
+    {
+        if (bossCombat != null)
+        {
+            bossCombat.OnAoEChargeStartEvent();
+        }
+    }
+
+    /// <summary>
+    /// 보스 전방 번개 빔 발사 이벤트 포워딩
+    /// </summary>
+    public void OnFrontLightningEvent()
+    {
+        if (bossCombat != null)
+        {
+            bossCombat.OnFrontLightningEvent();
+        }
+    }
+
+    /// <summary>
+    /// 보스 광역 벼락 폭발 이벤트 포워딩
+    /// </summary>
+    public void OnAoEStompEvent()
+    {
+        if (bossCombat != null)
+        {
+            bossCombat.OnAoEStompEvent();
+        }
+    }
+    /// <summary>
+    /// 애니메이션 이벤트 발소리 포워딩 (걷기/뛰기)
+    /// </summary>
+    public void OnFootstepEvent()
+    {
+        EnemyController controller = GetComponentInParent<EnemyController>();
+        if (controller != null)
+        {
+            controller.PlayFootstepSound();
         }
     }
 }

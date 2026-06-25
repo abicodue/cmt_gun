@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc4cb96bff93e044da438811d05284e4, type: 3}
+  m_Name: DeerMeat
+  m_EditorClassIdentifier: Assembly-CSharp::SO_ConsumableData
+  itemId: consumable_food_meat
+  itemName: "\uAD6C\uC6B4 \uC0AC\uC2B4 \uACE0\uAE30 "
+  itemType: 2
+  itemIcon: {fileID: 21300000, guid: a77374f8dd2a554469b9193b23df2a36, type: 3}
+  worldPrefab: {fileID: 6114429837360427021, guid: b70156061b968de40bf5fb0a13f72dfd, type: 3}
+  description: "\uAD6C\uC6B4 \uC0AC\uC2B4 \uACE0\uAE30, \uC0DD\uAC01\uBCF4\uB2E4
+    \uB9DB\uC774 \uC788\uC5B4\uBCF4\uC778\uB2E4. \uBA39\uC73C\uBA74 \uCD5C\uB300
+    \uCCB4\uB825\uACFC \uCD5C\uB300 \uC2A4\uD14C\uBBF8\uB098\uAC00 \uC99D\uAC00\uD55C\uB2E4.  "
+  itemPrice: 200
+  maxStack: 10
+  sellPrice: 0
+  canPickup: 1
+  canUse: 1
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
+  consumableType: 0
+  effectList:
+  - {fileID: 11400000, guid: 55b8c9f83afa6094b8b81519819e67bd, type: 2}
+  - {fileID: 11400000, guid: 7595ef8e12c00cd419acbee8d5149e07, type: 2}

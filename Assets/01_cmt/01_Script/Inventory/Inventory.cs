@@ -1,10 +1,11 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[Serializable] // [add]
 public struct InventorySlotData
 {
-    // [À¯Áö] ÀÎº¥Åä¸® ½½·ÔÀº ÀúÀå¿ëÀ¸·Î itemId¸¸ º¸°ü
+    // [?ì¢Ž?] ?ëªƒê¹½?ì¢Šâ” ?Ñ‰â€™?Â€ ?Â€?Î¼ìŠœ?ì‡°ì¤ˆ itemIdï§?è¹‚ë‹¿?
     public string itemId;
     public int amount;
 
@@ -38,7 +39,7 @@ public class Inventory : MonoBehaviour
     }
 
     /*
-    [»èÁ¦] ItemCatalogEntry Á¶È¸ Á¦°Å
+    [??ì £] ItemCatalogEntry è­°ê³ ì‰¶ ?ì’“êµ…
 
     public bool TryGetCatalogEntry(string itemId, out ItemCatalogEntry entry)
     {
@@ -47,15 +48,21 @@ public class Inventory : MonoBehaviour
     }
     */
 
-    // [º¯°æ] ItemData Á÷Á¢ Á¶È¸
-    public bool TryGetItemData(string itemId, out ItemData itemData)
+    // [è¹‚Â€å¯ƒ? ItemData ï§žê³¸ì ’ è­°ê³ ì‰¶
+    public bool TryGetItemData(string itemId, out SO_ItemData itemData)
     {
         itemData = null;
         return itemCatalogManager != null && itemCatalogManager.TryGetItemData(itemId, out itemData);
     }
 
-    // [Ãß°¡] SO¸¦ Á÷Á¢ ³Ñ°Üµµ ÀÎº¥Åä¸®¿¡ Ãß°¡ÇÒ ¼ö ÀÖ°Ô ÇÔ
-    public bool TryAddItems(ItemData itemData, int amount)
+    // [ç•°ë¶½?] æ¹²ê³—ã€ˆ TryGetEntry ?ëª„í…§éºÂ€ ?ëª…ì†š??
+    public bool TryGetEntry(string itemId, out SO_ItemData itemData) // [change]
+    {
+        return TryGetItemData(itemId, out itemData);
+    }
+
+    // [ç•°ë¶½?] SOç‘œ?ï§žê³¸ì ’ ?ì„êº¼???ëªƒê¹½?ì¢Šâ”??ç•°ë¶½??????ë‡ì¾¶ ??
+    public bool TryAddItems(SO_ItemData itemData, int amount) // [change]
     {
         if (itemData == null)
         {
@@ -65,8 +72,8 @@ public class Inventory : MonoBehaviour
         return TryAddItems(itemData.Id, amount);
     }
 
-    // [Ãß°¡] SO¸¦ Á÷Á¢ ³Ñ±â´Â È¹µæ¿ë ÇÔ¼ö
-    public bool TryAddItemsFromPickup(ItemData itemData, int amount, out int addedAmount)
+    // [ç•°ë¶½?] SOç‘œ?ï§žê³¸ì ’ ?ì„ë¦°???ë¾ë±·???â‘¥ë‹”
+    public bool TryAddItemsFromPickup(SO_ItemData itemData, int amount, out int addedAmount)
     {
         addedAmount = 0;
 
@@ -78,8 +85,8 @@ public class Inventory : MonoBehaviour
         return TryAddItemsFromPickup(itemData.Id, amount, out addedAmount);
     }
 
-    // [Ãß°¡]
-    public bool TryRemoveItems(ItemData itemData, int amount)
+    // [ç•°ë¶½?]
+    public bool TryRemoveItems(SO_ItemData itemData, int amount)
     {
         if (itemData == null)
         {
@@ -132,7 +139,7 @@ public class Inventory : MonoBehaviour
             RemoveOneUnitFromSlotsFromEnd(lastItemId);
             DecreaseItemCount(lastItemId, 1);
 
-            Debug.Log($"ÃÖ±Ù È¹µæ ¾ÆÀÌÅÛ Ãë¼Ò: {lastItemId}");
+            Debug.Log($"ï§¤ì’“ë  ?ë¾ë±· ?ê¾©ì” ??ç—â‘¥ëƒ¼: {lastItemId}");
 
             PrintInventory();
             RaiseInventoryChanged();
@@ -162,13 +169,14 @@ public class Inventory : MonoBehaviour
         string normalizedId = itemId.Trim();
         string displayName = ResolveDisplayName(normalizedId);
 
-        pickUpMessages.Enqueue($"{displayName} x {amount} È¹µæ");
-        Debug.Log($"[Inventory] {displayName} x {amount} È¹µæ");
+        pickUpMessages.Enqueue($"{displayName} x {amount} ?ë¾ë±·");
+        Debug.Log($"[Inventory] {displayName} x {amount} ?ë¾ë±·");
     }
 
     public bool TryAddItems(string itemId, int amount)
     {
-        return TryAddItemsInternal(itemId, amount, false, out _);
+        return TryAddItemsInternal(itemId, amount, false, out int addedAmount) &&
+            addedAmount >= amount;
     }
 
     public bool TryAddItemsFromPickup(string itemId, int amount, out int addedAmount)
@@ -176,7 +184,55 @@ public class Inventory : MonoBehaviour
         return TryAddItemsInternal(itemId, amount, true, out addedAmount);
     }
 
-    private bool TryAddItemsInternal(string itemId, int amount, bool recordPerUnitForUndo, out int addedAmount)
+    public List<InventorySlotData> CreateSaveSlots() // [add]
+    {
+        return new List<InventorySlotData>(inventorySlots);
+    }
+
+    public void RestoreSaveSlots(List<InventorySlotData> savedSlots) // [add]
+    {
+        EnsureCatalogReference();
+        InitSlots();
+
+        itemIds.Clear();
+        itemCountById.Clear();
+        undoStack.Clear();
+        pickUpMessages.Clear();
+
+        if (savedSlots != null)
+        {
+            int count = Mathf.Min(savedSlots.Count, inventorySlots.Count);
+
+            for (int i = 0; i < count; i++)
+            {
+                InventorySlotData slot = savedSlots[i];
+
+                if (slot.IsEmpty || !IsRegisteredItemId(slot.itemId))
+                {
+                    continue;
+                }
+
+                slot.itemId = slot.itemId.Trim();
+                slot.amount = Mathf.Max(1, slot.amount);
+                inventorySlots[i] = slot;
+
+                for (int j = 0; j < slot.amount; j++)
+                {
+                    itemIds.Add(slot.itemId);
+                }
+
+                IncreaseItemCount(slot.itemId, slot.amount);
+            }
+        }
+
+        RaiseInventoryChanged();
+    }
+
+    private bool TryAddItemsInternal(
+        string itemId,
+        int amount,
+        bool recordPerUnitForUndo,
+        out int addedAmount)
     {
         addedAmount = 0;
 
@@ -189,7 +245,7 @@ public class Inventory : MonoBehaviour
 
         if (!IsRegisteredItemId(itemId))
         {
-            Debug.LogWarning($"[Inventory] µî·ÏµÇÁö ¾ÊÀº itemId: {itemId}");
+            Debug.LogWarning($"[Inventory] ?ê¹…ì¤‰?ì„? ?ë”†? itemId: {itemId}");
             return false;
         }
 
@@ -216,7 +272,7 @@ public class Inventory : MonoBehaviour
 
         if (placed != toAdd)
         {
-            Debug.LogWarning($"[Inventory] placed: {placed}, expected: {toAdd}. ·ÎÁ÷ È®ÀÎ ÇÊ¿ä.");
+            Debug.LogWarning($"[Inventory] placed: {placed}, expected: {toAdd}. æ¿¡ì’–ì­… ?ëº¤ì”¤ ?ê¾©ìŠ‚.");
         }
 
         for (int i = 0; i < placed; i++)
@@ -289,6 +345,107 @@ public class Inventory : MonoBehaviour
         }
 
         return 0;
+    }
+
+    // [ç•°ë¶½?] é†«ëš°ê²¢ç”±??ì’•ì˜’æ´¹????ã…»â…¨ ?Ñ‰â€™???ë³¦ë¸¯?????Ñ‰â€™ ?ëŒìŠœ???ëŒ€ë£ž/?â‘¹íŠ‚æ¹²?æ´ë¨°ì†š
+    public bool TryFindFirstItemIdByType(
+        ItemType itemType,
+        out string foundItemId)
+    {
+        foundItemId = string.Empty;
+
+        for (int i = 0; i < inventorySlots.Count; i++)
+        {
+            InventorySlotData slot = inventorySlots[i];
+
+            if (slot.IsEmpty)
+            {
+                continue;
+            }
+
+            if (!TryGetItemData(slot.itemId, out SO_ItemData itemData))
+            {
+                continue;
+            }
+
+            if (itemData.itemType != itemType)
+            {
+                continue;
+            }
+
+            foundItemId = slot.itemId;
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool TryMoveSlot(int fromIndex, int toIndex)
+    {
+        if (!IsValidSlotIndex(fromIndex) || !IsValidSlotIndex(toIndex))
+        {
+            return false;
+        }
+
+        if (fromIndex == toIndex)
+        {
+            return true;
+        }
+
+        InventorySlotData fromSlot = inventorySlots[fromIndex];
+
+        if (fromSlot.IsEmpty)
+        {
+            return false;
+        }
+
+        InventorySlotData toSlot = inventorySlots[toIndex];
+
+        if (toSlot.IsEmpty)
+        {
+            inventorySlots[toIndex] = fromSlot;
+            inventorySlots[fromIndex] = new InventorySlotData
+            {
+                itemId = string.Empty,
+                amount = 0
+            };
+
+            RaiseInventoryChanged();
+            return true;
+        }
+
+        if (toSlot.itemId == fromSlot.itemId)
+        {
+            int maxStack = GetMaxStackForItem(fromSlot.itemId);
+            int freeAmount = maxStack - toSlot.amount;
+
+            if (freeAmount <= 0)
+            {
+                return false;
+            }
+
+            int moveAmount = Mathf.Min(freeAmount, fromSlot.amount);
+            toSlot.amount += moveAmount;
+            fromSlot.amount -= moveAmount;
+
+            inventorySlots[toIndex] = toSlot;
+            inventorySlots[fromIndex] = fromSlot.amount > 0
+                ? fromSlot
+                : new InventorySlotData
+                {
+                    itemId = string.Empty,
+                    amount = 0
+                };
+
+            RaiseInventoryChanged();
+            return true;
+        }
+
+        inventorySlots[fromIndex] = toSlot;
+        inventorySlots[toIndex] = fromSlot;
+
+        RaiseInventoryChanged();
+        return true;
     }
 
     private void PrintInventory()
@@ -415,7 +572,7 @@ public class Inventory : MonoBehaviour
 
             if (canFit <= 0)
             {
-                Debug.LogWarning("[Inventory] ½½·Ô °è»ê ºÒÀÏÄ¡");
+                Debug.LogWarning("[Inventory] Slot room calculation mismatch."); // [change]
                 break;
             }
 
@@ -485,6 +642,11 @@ public class Inventory : MonoBehaviour
         }
     }
 
+    private bool IsValidSlotIndex(int slotIndex)
+    {
+        return slotIndex >= 0 && slotIndex < inventorySlots.Count;
+    }
+
     private bool IsRegisteredItemId(string targetId)
     {
         return itemCatalogManager != null && itemCatalogManager.IsRegistered(targetId);
@@ -492,7 +654,8 @@ public class Inventory : MonoBehaviour
 
     private int GetMaxStackForItem(string itemId)
     {
-        return itemCatalogManager != null ? itemCatalogManager.GetMaxStack(itemId) : 0;
+        int maxStack = itemCatalogManager != null ? itemCatalogManager.GetMaxStack(itemId) : 1;
+        return Mathf.Max(1, maxStack);
     }
 
     private string ResolveDisplayName(string itemId)
@@ -554,7 +717,7 @@ public class Inventory : MonoBehaviour
 
         if (itemCatalogManager == null)
         {
-            Debug.LogWarning("[Inventory] ItemCatalogManager ÂüÁ¶°¡ ¾ø½À´Ï´Ù. ¾ÆÀÌÅÛ µî·Ï °ËÁõÀÌ ½ÇÆÐÇÒ ¼ö ÀÖ½À´Ï´Ù.");
+            Debug.LogWarning("[Inventory] ItemCatalogManager ï§¡ëª„â€œåª›Â€ ?ë†ë’¿?ëˆë–Ž. ?ê¾©ì” ???ê¹…ì¤‰ å¯ƒÂ€ï§ì•¹ì”  ?ã…½ë™£?????ë‰ë’¿?ëˆë–Ž.");
         }
     }
 }

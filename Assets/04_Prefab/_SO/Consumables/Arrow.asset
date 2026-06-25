@@ -18,7 +18,14 @@ MonoBehaviour:
   itemIcon: {fileID: 0}
   worldPrefab: {fileID: 0}
   description: "\uD65C\uC744 \uC3D8\uB294\uB370 \uD544\uC694\uD55C \uD654\uC0B4\uC774\uB2E4. "
-  itemPrice: 5
+  itemPrice: 100
   maxStack: 20
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
   consumableType: 2
   effectList: []

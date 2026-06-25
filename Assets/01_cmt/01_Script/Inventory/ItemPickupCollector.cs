@@ -174,7 +174,7 @@ public class ItemPickupCollector : MonoBehaviour
             return false;
         }
 
-        ItemData itemData = worldItem.ItemData;
+        SO_ItemData itemData = worldItem.ItemData;
 
         if (itemData == null)
         {
@@ -231,10 +231,24 @@ public class ItemPickupCollector : MonoBehaviour
 
         Debug.Log($"[Pickup] {itemData.DisplayName} x {addedAmount} 획득");
 
+        PlayPickupSound();
         return true;
     }
 
     // [추가]
+    private void PlayPickupSound()
+    {
+        if (SoundManager.Instance == null)
+        {
+            return;
+        }
+
+        SoundManager.Instance.PlaySFX(
+            ResourcePaths.Sounds.ItemPickup,
+            1f,
+            Random.Range(0.95f, 1.05f));
+    }
+
     private bool IsInputBlocked()
     {
         if (inputBlockPanels == null)

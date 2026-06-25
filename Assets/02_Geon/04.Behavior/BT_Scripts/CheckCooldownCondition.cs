@@ -15,14 +15,29 @@ public partial class CheckCooldownCondition : Condition
 
     public override bool IsTrue()
     {
-        // 💡 방어 코드: 변수 연결을 깜빡했을 경우 에러 내지 않고 False 처리
         if (lastAttackTime == null || cooldown == null)
         {
+            Debug.LogError("[CheckCooldown] 변수 연결 누락!");
             return false;
         }
 
-        // 현재 시간 - 마지막 공격 시간이 쿨타임보다 크거나 같으면 True 반환
-        return Time.time - lastAttackTime.Value >= cooldown.Value;
+        float lastTime = lastAttackTime.Value;
+        float coolTime = cooldown.Value;
+
+        // 🚨 바인딩 버그 우회
+        var bAgent = GameObject.GetComponent<Unity.Behavior.BehaviorGraphAgent>();
+        if (bAgent != null && bAgent.BlackboardReference != null)
+        {
+            if (!string.IsNullOrEmpty(lastAttackTime.Name))
+                bAgent.BlackboardReference.GetVariableValue(lastAttackTime.Name, out lastTime);
+            if (!string.IsNullOrEmpty(cooldown.Name))
+                bAgent.BlackboardReference.GetVariableValue(cooldown.Name, out coolTime);
+        }
+
+        bool result = (Time.time - lastTime) >= coolTime;
+        Debug.LogWarning($"[CheckCooldown] (Time:{Time.time:F1} - Last:{lastTime}) >= Cool:{coolTime} => {result}");
+        
+        return result;
     }
 
     public override void OnStart()

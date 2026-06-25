@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11b8531099a24fa47ad951cfa3c0b837, type: 3}
+  m_Name: Helmet_Plate
+  m_EditorClassIdentifier: Assembly-CSharp::SO_ArmorData
+  itemId: armor_helmet_plate
+  itemName: Plate Helmet
+  itemType: 1
+  itemIcon: {fileID: 21300000, guid: 8a1848153c0d5594c896c08edcb0bf0b, type: 3}
+  worldPrefab: {fileID: 2076834776003716964, guid: b2c85a8d05d9724438563b19d37634e2, type: 3}
+  description: 'Metal Made '
+  itemPrice: 200
+  maxStack: 20
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
+  armorType: 0
+  armorDefense: 5
+  maxDurability: 100

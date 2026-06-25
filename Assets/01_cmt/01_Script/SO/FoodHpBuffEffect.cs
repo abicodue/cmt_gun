@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>
 /// 음식 섭취 시 일정 시간 동안 최대 HP를 증가시키는 버프 효과 SO.
@@ -16,6 +16,16 @@ public class FoodHpBuffEffect : ItemEffect
 
     [Tooltip("버프 지속 시간 (초)")]
     [SerializeField] private float buffDuration = 120f;
+
+    public override bool CanApply(GameObject target)
+    {
+        if (target == null) return false;
+        PlayerStatus status = target.GetComponent<PlayerStatus>();
+        if (status == null) return false;
+
+        // 체력 버프가 이미 돌아가고 있다면 먹을 수 없도록 false 반환
+        return !status.HasFoodHpBuff;
+    }
 
     public override bool Apply(GameObject target)
     {

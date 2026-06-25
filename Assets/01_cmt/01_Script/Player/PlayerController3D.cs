@@ -16,7 +16,9 @@ public class PlayerController3D : MonoBehaviour
     [SerializeField] private Transform visualTransform;
     [SerializeField] private PlayerStatus playerStatus;
     [SerializeField] private MeleeSweepAttack meleeSweepAttack;
+    [SerializeField] private UnarmedComboAttack unarmedComboAttack; // [add]
     [SerializeField] private BowAttack bowAttack;
+    [SerializeField] private PlayerWeaponController playerWeaponController; // [add]
     [SerializeField] private CapsuleCollider bodyCollider;
 
     private Vector2 lookInput;
@@ -64,17 +66,19 @@ public class PlayerController3D : MonoBehaviour
     [SerializeField] private float maxGroundAngle = 60f;
     [SerializeField] private float minSteepSurfaceAngle = 60f;
     [SerializeField] private float maxSteepSurfaceAngle = 80f;
+    [SerializeField] private int terrainGrassDetailSampleRadius = 0; // [add]
+    [SerializeField] private int terrainGrassDetailMinCount = 1; // [add]
 
     [Header("Jump")]
     // [SerializeField] private float groundCheckRadius = 0.25f;
     // [SerializeField] private float groundCheckDistance = 0.25f;
-    [SerializeField] private float jumpForce = 300f;
+    [SerializeField] private float jumpForce = 350f;
     [SerializeField] private float jumpStaminaDrain = 2f;
     [SerializeField] private LayerMask groundedMask;
     [SerializeField] private string jumpTriggerName = "Jump";
     [SerializeField] private float jumpLockMinTime = 0.2f;
     [SerializeField] private float jumpGroundIgnoreTime = 0.1f;
-    [SerializeField] private float maxAirHorizontalSpeed = 7f;
+    [SerializeField] private float maxAirHorizontalSpeed = 8f;
     [SerializeField] private float maxAirVerticalSpeed = 7f;
     private int jumpTriggerHash;
     private bool jumpLocked;
@@ -83,6 +87,7 @@ public class PlayerController3D : MonoBehaviour
 
     private bool isTouchingSteepSurface;
     private Vector3 steepSurfaceNormal;
+    private FootstepSurfaceType currentFootstepSurfaceType = FootstepSurfaceType.Grass; // [add]
 
     [Header("Camera")]
     [SerializeField] private float mouseSensitivity = 0.35f;
@@ -122,6 +127,7 @@ public class PlayerController3D : MonoBehaviour
     [SerializeField] private float walkSpeed = 4f;
     [SerializeField] private float runSpeed = 8f;
     [SerializeField] private float blockMoveSpeed = 2f;
+    [SerializeField] private float footstepMoveThreshold = 0.1f; // [add]
     [SerializeField] private Vector3 moveDirection;
     private Vector3 airMoveDirection;
     private float airMoveSpeed;
@@ -134,27 +140,127 @@ public class PlayerController3D : MonoBehaviour
     [SerializeField] private LayerMask rollCollisionMask;
     [SerializeField] private float rollCastSkin = 0.05f;
 
+    [Header("Block")] // [add]
+    [SerializeField] private string blockStyleParameterName = "BlockStyle"; // [add]
+
+    [Header("Hit React")] // [add]
+    [SerializeField] private string hitReactTriggerName = "HitReact"; // [add]
+    [FormerlySerializedAs("hitReactDuration")] // [change]
+    [SerializeField] private float hitReactFailSafeDuration = 0.4f; // [change]
+
     private bool blockInput;
     private bool isBlocking;
     private bool isRolling;
     private bool wasBlockHeldLastFrame;
+    private int blockInputSuppressFrameCount; // [add]
+    private int blockStyleHash; // [add]
+    private int hitReactTriggerHash; // [add]
 
     private bool isGrounded;
     private bool isRunning;
     private bool isVisualRotationLocked;
     private Vector3 visualFacingDirection;
     private bool isAttacking;
+    private bool isHitReacting; // [add]
+    private float hitReactTimer; // [add]
 
     private Vector3 rollDirection;
     private float rollTimer;
     private float rollSpeed;
 
+    public const string MouseSensitivityPrefsKey = "cmt_mouse_sensitivity"; // [add]
+    public const float DefaultMouseSensitivity = 0.35f; // [add]
+    public const float MinMouseSensitivity = 0.1f; // [add]
+    public const float MaxMouseSensitivity = 0.7f; // [add]
+    public const float MouseSensitivityStep = 0.05f; // [add]
+
     public bool IsRolling => isRolling;
+    public bool IsHitReacting => isHitReacting; // [add]
+    public float MouseSensitivity => mouseSensitivity; // [add]
+    public FootstepSurfaceType CurrentFootstepSurfaceType =>
+        currentFootstepSurfaceType; // [add]
+    public bool CanPlayFootstepSound // [add]
+    {
+        get
+        {
+            if (!isGrounded ||
+                isRolling ||
+                isAttacking ||
+                isHitReacting ||
+                rb == null)
+            {
+                return false;
+            }
+
+            float threshold =
+                Mathf.Max(0f, footstepMoveThreshold);
+
+            if (moveInput.sqrMagnitude < threshold * threshold)
+            {
+                return false;
+            }
+
+            Vector3 velocity = rb.linearVelocity;
+            velocity.y = 0f;
+
+            return velocity.sqrMagnitude >= threshold * threshold;
+        }
+    }
+
+    public void SetMouseSensitivity(float value) // [add]
+    {
+        mouseSensitivity = ClampMouseSensitivity(value);
+    }
+
+    public void SuppressBlockInputForOneFrame() // [add]
+    {
+        blockInputSuppressFrameCount =
+            Mathf.Max(blockInputSuppressFrameCount, 1); // [add]
+        blockInput = false; // [add]
+        isBlocking = false; // [add]
+        wasBlockHeldLastFrame = false; // [add]
+
+        if (animator != null) // [add]
+        {
+            animator.SetBool("IsBlocking", false); // [add]
+        }
+    }
+
+    public static float ClampMouseSensitivity(float value) // [add]
+    {
+        float steppedValue =
+            Mathf.Round(value / MouseSensitivityStep) * MouseSensitivityStep;
+
+        return Mathf.Clamp(
+            steppedValue,
+            MinMouseSensitivity,
+            MaxMouseSensitivity);
+    }
+
+    public Vector3 GetBlockDefenseForward() // [add]
+    {
+        Vector3 forward = visualTransform != null
+            ? visualTransform.forward
+            : transform.forward;
+
+        forward.y = 0f;
+
+        if (forward.sqrMagnitude < 0.0001f)
+        {
+            forward = transform.forward; // [change]
+            forward.y = 0f; // [add]
+        }
+
+        return forward.sqrMagnitude > 0.0001f
+            ? forward.normalized
+            : Vector3.forward; // [change]
+    }
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponentInChildren<Animator>();
+        LoadMouseSensitivitySetting(); // [add]
 
         if (cameraPivot == null) Debug.LogWarning("cameraPivot is missing");
         if (aimPivot == null) Debug.LogWarning("aimPivot is missing");
@@ -189,6 +295,16 @@ public class PlayerController3D : MonoBehaviour
             bowAttack = GetComponent<BowAttack>();
         }
 
+        if (unarmedComboAttack == null) // [add]
+        {
+            unarmedComboAttack = GetComponent<UnarmedComboAttack>(); // [add]
+        }
+
+        if (playerWeaponController == null) // [add]
+        {
+            playerWeaponController = GetComponent<PlayerWeaponController>(); // [add]
+        }
+
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;        
 
@@ -203,7 +319,18 @@ public class PlayerController3D : MonoBehaviour
         }
 
         jumpTriggerHash = Animator.StringToHash(jumpTriggerName);
+        blockStyleHash = Animator.StringToHash(blockStyleParameterName); // [add]
+        hitReactTriggerHash = Animator.StringToHash(hitReactTriggerName); // [add]
 
+    }
+
+    private void LoadMouseSensitivitySetting() // [add]
+    {
+        float savedSensitivity = PlayerPrefs.GetFloat(
+            MouseSensitivityPrefsKey,
+            mouseSensitivity);
+
+        SetMouseSensitivity(savedSensitivity);
     }
 
     private void OnEnable()
@@ -227,6 +354,12 @@ public class PlayerController3D : MonoBehaviour
         {
             bowAttack.OnAttackStarted += HandleAttackStarted;
             bowAttack.OnAttackEnded += HandleAttackEnded;
+        }
+
+        if (unarmedComboAttack != null) // [add]
+        {
+            unarmedComboAttack.OnAttackStarted += HandleAttackStarted; // [add]
+            unarmedComboAttack.OnAttackEnded += HandleAttackEnded; // [add]
         }
     }
 
@@ -253,6 +386,12 @@ public class PlayerController3D : MonoBehaviour
             bowAttack.OnAttackEnded -= HandleAttackEnded;
         }
 
+        if (unarmedComboAttack != null) // [add]
+        {
+            unarmedComboAttack.OnAttackStarted -= HandleAttackStarted; // [add]
+            unarmedComboAttack.OnAttackEnded -= HandleAttackEnded; // [add]
+        }
+
     }
 
     private void Update()
@@ -263,6 +402,8 @@ public class PlayerController3D : MonoBehaviour
         {
             jumpLockTimer -= Time.deltaTime;
         }
+
+        UpdateHitReact(); // [add]
 
         HandleRotation();
         HandleZoom();
@@ -298,11 +439,34 @@ public class PlayerController3D : MonoBehaviour
             return;
         }
 
-        lookInput = inputReader.LookVector;
-        zoomInInput = inputReader.ZoomInPressedThisFrame;
-        zoomOutInput = inputReader.ZoomOutPressedThisFrame;
+        if (EscapeMenuController.IsEscapeMenuOpen)
+        {
+            lookInput = Vector2.zero; // [add]
+            zoomInInput = false; // [add]
+            zoomOutInput = false; // [add]
+            moveInput = Vector2.zero; // [add]
+            runInput = false; // [add]
+            jumpInput = false; // [add]
+            blockInput = false; // [add]
+            return;
+        }
 
-        if (isAttacking)
+        bool mouseActionBlocked = IsMouseActionBlocked(); // [add]
+
+        if (mouseActionBlocked) // [add]
+        {
+            lookInput = Vector2.zero; // [add]
+            zoomInInput = false; // [add]
+            zoomOutInput = false; // [add]
+        }
+        else
+        {
+            lookInput = inputReader.LookVector;
+            zoomInInput = inputReader.ZoomInPressedThisFrame;
+            zoomOutInput = inputReader.ZoomOutPressedThisFrame;
+        }
+
+        if (isAttacking || isHitReacting) // [change]
         {
             moveInput = Vector2.zero;
             runInput = false;
@@ -313,7 +477,16 @@ public class PlayerController3D : MonoBehaviour
         moveInput = inputReader.MoveVector;
         runInput = inputReader.RunHeld;
         jumpInput = inputReader.JumpPressedThisFrame;
-        blockInput = inputReader.BlockHeld;
+
+        if (blockInputSuppressFrameCount > 0) // [add]
+        {
+            blockInputSuppressFrameCount--; // [add]
+            blockInput = false; // [add]
+        }
+        else
+        {
+            blockInput = !mouseActionBlocked && inputReader.BlockHeld; // [change]
+        }
 
         /*
         runInput = runInputAction.ReadValue<float>() > 0f;
@@ -503,20 +676,13 @@ public class PlayerController3D : MonoBehaviour
         //공중
         if (hasMoveInput)
         {
-            bool isNewAirMoveCommand =
-                airMoveInputReleased ||
-                airMoveDirection.sqrMagnitude < 0.0001f ||
-                Vector3.Dot(airMoveDirection, moveDirection) < 0.98f;
+            bool wasAirMoveInputReleased = airMoveInputReleased; // [add]
             
             airMoveDirection = moveDirection;
             
-            if (runInput)
+            if (wasAirMoveInputReleased || airMoveSpeed <= 0f) // [change]
             {
-                airMoveSpeed = runSpeed;
-            }
-            else if(isNewAirMoveCommand)
-            {
-                airMoveSpeed = walkSpeed;
+                airMoveSpeed = walkSpeed; // [change] 공중에서 입력을 뗀 뒤 새 입력은 Shift와 상관없이 걷기 속도
             }
 
             airMoveInputReleased = false;
@@ -524,6 +690,8 @@ public class PlayerController3D : MonoBehaviour
         else
         {
             airMoveInputReleased = true;
+            // [change] 공중에서는 입력을 떼도 마지막 방향과 속도를 유지한다.
+            // [change] X/Z 이동만 유지하고 Y축은 Rigidbody와 중력에 맡긴다.
         }
     }
 
@@ -626,6 +794,7 @@ public class PlayerController3D : MonoBehaviour
         {
             jumpGroundIgnoreTimer -= Time.deltaTime;
             isGrounded = false;
+            currentFootstepSurfaceType = FootstepSurfaceType.Grass; // [add]
             return;
         }
 
@@ -640,6 +809,7 @@ public class PlayerController3D : MonoBehaviour
         if (bodyCollider == null)
         {
             isGrounded = false;
+            currentFootstepSurfaceType = FootstepSurfaceType.Grass; // [add]
             return;
         }
 
@@ -707,6 +877,15 @@ public class PlayerController3D : MonoBehaviour
 
             isGrounded = groundAngle <= maxGroundAngle;
 
+            if (isGrounded) // [add]
+            {
+                SetCurrentFootstepSurface(hit.collider, hit.point); // [add]
+            }
+            else // [add]
+            {
+                currentFootstepSurfaceType = FootstepSurfaceType.Grass; // [add]
+            }
+
             bool isSteepSurface =
                 groundAngle > maxGroundAngle &&
                 groundAngle >= minSteepSurfaceAngle &&
@@ -736,6 +915,135 @@ public class PlayerController3D : MonoBehaviour
         Debug.DrawRay(point2, Vector3.down * castDistance, Color.magenta);
 
         isGrounded = false;
+        currentFootstepSurfaceType = FootstepSurfaceType.Grass; // [add]
+    }
+
+    private void SetCurrentFootstepSurface(
+        Collider groundCollider,
+        Vector3 groundPoint) // [add]
+    {
+        if (groundCollider == null)
+        {
+            currentFootstepSurfaceType = FootstepSurfaceType.Grass;
+            return;
+        }
+
+        if (TrySetTerrainDetailFootstepSurface(
+            groundCollider,
+            groundPoint)) // [add]
+        {
+            return; // [add]
+        }
+
+        FootstepSurface surface =
+            groundCollider.GetComponentInParent<FootstepSurface>();
+
+        currentFootstepSurfaceType = surface != null
+            ? surface.SurfaceType
+            : FootstepSurfaceType.Earth; // [change]
+    }
+
+    private bool TrySetTerrainDetailFootstepSurface(
+        Collider groundCollider,
+        Vector3 groundPoint) // [add]
+    {
+        TerrainCollider terrainCollider =
+            groundCollider as TerrainCollider;
+
+        if (terrainCollider == null)
+        {
+            terrainCollider =
+                groundCollider.GetComponent<TerrainCollider>();
+        }
+
+        if (terrainCollider == null)
+        {
+            return false;
+        }
+
+        TerrainData terrainData = terrainCollider.terrainData;
+
+        if (terrainData == null ||
+            terrainData.detailPrototypes == null ||
+            terrainData.detailPrototypes.Length == 0 ||
+            terrainData.detailWidth <= 0 ||
+            terrainData.detailHeight <= 0)
+        {
+            currentFootstepSurfaceType = FootstepSurfaceType.Earth;
+            return true;
+        }
+
+        Vector3 localPoint =
+            terrainCollider.transform.InverseTransformPoint(groundPoint);
+
+        Vector3 terrainSize = terrainData.size;
+
+        if (terrainSize.x <= 0f || terrainSize.z <= 0f)
+        {
+            currentFootstepSurfaceType = FootstepSurfaceType.Earth;
+            return true;
+        }
+
+        float normalizedX = Mathf.Clamp01(localPoint.x / terrainSize.x);
+        float normalizedZ = Mathf.Clamp01(localPoint.z / terrainSize.z);
+
+        int detailX = Mathf.Clamp(
+            Mathf.RoundToInt(normalizedX * (terrainData.detailWidth - 1)),
+            0,
+            terrainData.detailWidth - 1);
+
+        int detailZ = Mathf.Clamp(
+            Mathf.RoundToInt(normalizedZ * (terrainData.detailHeight - 1)),
+            0,
+            terrainData.detailHeight - 1);
+
+        int sampleRadius =
+            Mathf.Max(0, terrainGrassDetailSampleRadius); // [change]
+
+        int startX = Mathf.Max(0, detailX - sampleRadius);
+        int startZ = Mathf.Max(0, detailZ - sampleRadius);
+        int endX = Mathf.Min(
+            terrainData.detailWidth - 1,
+            detailX + sampleRadius);
+        int endZ = Mathf.Min(
+            terrainData.detailHeight - 1,
+            detailZ + sampleRadius);
+
+        int sampleWidth = endX - startX + 1;
+        int sampleHeight = endZ - startZ + 1;
+        int minDetailCount =
+            Mathf.Max(1, terrainGrassDetailMinCount);
+        int totalDetailCount = 0;
+
+        for (int layer = 0;
+            layer < terrainData.detailPrototypes.Length;
+            layer++)
+        {
+            int[,] detailLayer = terrainData.GetDetailLayer(
+                startX,
+                startZ,
+                sampleWidth,
+                sampleHeight,
+                layer);
+
+            for (int y = 0; y < sampleHeight; y++)
+            {
+                for (int x = 0; x < sampleWidth; x++)
+                {
+                    totalDetailCount += detailLayer[y, x];
+
+                    if (totalDetailCount >= minDetailCount)
+                    {
+                        currentFootstepSurfaceType =
+                            FootstepSurfaceType.Grass;
+                        return true;
+                    }
+                }
+            }
+        }
+
+        currentFootstepSurfaceType = FootstepSurfaceType.Earth;
+        return true;
     }
 
     private void UpdateStaminaRecoveryTimer()
@@ -744,6 +1052,12 @@ public class PlayerController3D : MonoBehaviour
         {
             BlockStaminaRecovery();
             return;
+        }
+
+        if (bowAttack != null && bowAttack.IsBusy) // [change]
+        {
+            BlockStaminaRecovery(); // [add]
+            return; // [add]
         }
 
         if (staminaRecoveryTimer > 0f)
@@ -760,7 +1074,7 @@ public class PlayerController3D : MonoBehaviour
             return;
         }
 
-        if (isAttacking || isRolling)
+        if (isAttacking || isRolling || isHitReacting) // [change]
         {
             return;
         }
@@ -795,6 +1109,7 @@ public class PlayerController3D : MonoBehaviour
 
         animator.SetTrigger(jumpTriggerHash);
         // animator.Play("Jump", 0, 0f);
+        PlayJumpSound();
 
         Vector3 currentVelocity = rb.linearVelocity;
         
@@ -810,9 +1125,37 @@ public class PlayerController3D : MonoBehaviour
         
     }
 
+    private void PlayJumpSound()
+    {
+        if (SoundManager.Instance == null)
+        {
+            return;
+        }
+
+        SoundManager.Instance.PlaySFXAtPoint(
+            ResourcePaths.Sounds.Jump,
+            transform.position,
+            1f,
+            Random.Range(0.95f, 1.05f));
+    }
+
+    private void PlayRollSound()
+    {
+        if (SoundManager.Instance == null)
+        {
+            return;
+        }
+
+        SoundManager.Instance.PlaySFXAtPoint(
+            ResourcePaths.Sounds.Roll,
+            transform.position,
+            1f,
+            Random.Range(0.95f, 1.05f));
+    }
+
     private void HandleRun()
     {
-        if (isAttacking || isRolling)
+        if (isAttacking || isRolling || isHitReacting) // [change]
         {
             isRunning = false;
             return;
@@ -864,7 +1207,7 @@ public class PlayerController3D : MonoBehaviour
             return;
         }
 
-        if (isAttacking || !isGrounded)
+        if (isAttacking || isHitReacting || !isGrounded) // [change]
         {
             return;
         }
@@ -893,6 +1236,7 @@ public class PlayerController3D : MonoBehaviour
         isBlocking = false;
         blockInput = false;
         wasMoving = false;
+        PlayRollSound();
 
         rollTimer = 0f;
         rollSpeed = rollDistance / rollDuration;
@@ -952,7 +1296,16 @@ public class PlayerController3D : MonoBehaviour
         animator.SetBool("IsBlocking", isBlocking);
         animator.SetFloat("BlockMoveX", moveInput.x);
         animator.SetFloat("BlockMoveY", moveInput.y);
+        animator.SetInteger(blockStyleHash, GetCurrentBlockStyle()); // [add]
+
         animator.SetBool("IsRolling", isRolling);
+    }
+
+    private int GetCurrentBlockStyle() // [add]
+    {
+        return playerWeaponController != null
+            ? playerWeaponController.CurrentBlockStyle
+            : 0;
     }
 
     private void HandleMovement()
@@ -961,6 +1314,15 @@ public class PlayerController3D : MonoBehaviour
         {
             HandleRollMovement();
             return;
+        }
+
+        if (isHitReacting) // [add]
+        {
+            Vector3 hitReactVelocity = rb.linearVelocity; // [add]
+            hitReactVelocity.x = 0f; // [add]
+            hitReactVelocity.z = 0f; // [add]
+            rb.linearVelocity = hitReactVelocity; // [add]
+            return; // [add]
         }
 
         float speed = isBlocking ? blockMoveSpeed : (isRunning ? runSpeed : walkSpeed); // 막기 중에는 걷기보다 느리게 이동
@@ -1005,7 +1367,9 @@ public class PlayerController3D : MonoBehaviour
             //벽점프 추가 후
             Vector3 horizontalVelocity = airMoveDirection * airMoveSpeed;
 
-            float airSpeedLimit = isRunning ? runSpeed : maxAirHorizontalSpeed;
+            float airSpeedLimit = isRunning
+                ? runSpeed
+                : Mathf.Max(maxAirHorizontalSpeed, airMoveSpeed); // [change]
 
             if (horizontalVelocity.magnitude > airSpeedLimit)
             {
@@ -1016,7 +1380,7 @@ public class PlayerController3D : MonoBehaviour
             velocity.z = horizontalVelocity.z;            
         }
 
-        if (velocity.y > maxAirVerticalSpeed)
+        if (!isGrounded && velocity.y > maxAirVerticalSpeed)
         {
             velocity.y = maxAirVerticalSpeed;
         }
@@ -1126,6 +1490,68 @@ public class PlayerController3D : MonoBehaviour
         BlockStaminaRecovery();
     }
 
+    public void PlayHitReact() // [add]
+    {
+        if (playerStatus != null && playerStatus.IsDead)
+        {
+            return;
+        }
+
+        if (isRolling)
+        {
+            return;
+        }
+
+        if (animator != null)
+        {
+            animator.SetTrigger(hitReactTriggerHash); // [add]
+        }
+
+        isHitReacting = true; // [add]
+        hitReactTimer = hitReactFailSafeDuration; // [change]
+        isRunning = false; // [add]
+        blockInput = false; // [add]
+        isBlocking = false; // [add]
+        wasMoving = false; // [add]
+
+        if (isGrounded && rb != null) // [add]
+        {
+            Vector3 velocity = rb.linearVelocity; // [add]
+            velocity.x = 0f; // [add]
+            velocity.z = 0f; // [add]
+            rb.linearVelocity = velocity; // [add]
+        }
+    }
+
+    public void EndHitReact() // [add]
+    {
+        if (!isHitReacting)
+        {
+            return;
+        }
+
+        isHitReacting = false; // [add]
+        hitReactTimer = 0f; // [add]
+        BlockStaminaRecovery(); // [add]
+    }
+
+    private void UpdateHitReact() // [add]
+    {
+        if (!isHitReacting)
+        {
+            return;
+        }
+
+        hitReactTimer -= Time.deltaTime; // [add]
+
+        if (hitReactTimer > 0f)
+        {
+            return;
+        }
+
+        EndHitReact(); // [change]
+    }
+
     private void BlockStaminaRecovery()
     {
         staminaRecoveryTimer = staminaRecoveryDelay;
@@ -1154,6 +1580,46 @@ public class PlayerController3D : MonoBehaviour
     public void UnlockCameraRotation()
     {
         isCameraRotationLocked = false;
+    }
+
+    public void SnapViewToWorldForward(Vector3 worldForward) // [add]
+    {
+        worldForward.y = 0f; // [add]
+
+        if (worldForward.sqrMagnitude < 0.0001f) // [add]
+        {
+            worldForward = Vector3.forward; // [add]
+        }
+
+        worldForward.Normalize(); // [add]
+
+        Quaternion targetRotation =
+            Quaternion.LookRotation(worldForward, Vector3.up); // [add]
+
+        transform.rotation = targetRotation; // [add]
+
+        pitch = 0f; // [add]
+        cameraPivotYaw = 0f; // [add]
+        lookInput = Vector2.zero; // [add]
+
+        if (cameraPivot != null) // [add]
+        {
+            cameraPivot.localRotation = Quaternion.identity; // [add]
+        }
+
+        if (visualTransform != null) // [add]
+        {
+            visualTransform.rotation = targetRotation; // [add]
+        }
+
+        visualFacingDirection = worldForward; // [add]
+
+        HandleZoom(); // [add]
+    }
+
+    private bool IsMouseActionBlocked() // [add]
+    {
+        return Cursor.lockState != CursorLockMode.Locked; // [add]
     }
 
     private void OnDrawGizmos()

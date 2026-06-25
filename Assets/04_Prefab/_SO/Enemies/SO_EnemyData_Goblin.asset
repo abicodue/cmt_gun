@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 988bd1f1e8c051e428bd9a3e0dc0483b, type: 3}
+  m_Name: SO_EnemyData_Goblin
+  m_EditorClassIdentifier: Assembly-CSharp::SO_EnemyData
+  enemyId: enemy_goblin
+  enemyName: "\uACE0\uBE14\uB9B0 "
+  faction: 0
+  enemyRank: 0
+  maxHp: 80
+  moveSpeed: 5
+  patrolSpeed: 4
+  chaseSpeed: 6
+  detectRadius: 8
+  viewAngle: 360
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 256
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4096
+  deathSoundPath: Geon/GoblinDie
+  hitSoundPath: Geon/GoblinGetHit
+  attackSoundPath: Geon/GoblinAttack
+  walkSoundPath: Geon/GoblinStep
+  attackPatterns:
+  - patternName: Attack1
+    attackType: 0
+    damage: 10
+    attackRange: 2.5
+    cooldown: 4
+    projectilePrefab: {fileID: 0}
+    projectileSpeed: 0
+    attackSound: {fileID: 0}
+    attackEffectPrefab: {fileID: 0}
+  GetPatrolPosition: []
+  dropTable:
+  - itemData: {fileID: 11400000, guid: 51a4fc87dabbb1a438cda2f130706f7c, type: 2}
+    minAmount: 25
+    maxAmount: 25
+    dropChance: 100

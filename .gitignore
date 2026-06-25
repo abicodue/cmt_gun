@@ -124,3 +124,9 @@ InitTestScene*.unity*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Large source art files from imported asset packs
+/[Aa]ssets/Fantasy RPG UI Pack/PSD/*.psd
+/[Aa]ssets/Fantasy RPG UI Pack/PSD/*.psd.meta
+/[Aa]ssets/WeaponArmorAndEquipmentIcons/PSD/*.psd
+/[Aa]ssets/WeaponArmorAndEquipmentIcons/PSD/*.psd.meta

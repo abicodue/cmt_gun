@@ -16,6 +16,13 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction blockAction;
     private InputAction interactAction;
     private InputAction toggleInventoryAction;
+    private InputAction hotbar1Action; // [add]
+    private InputAction hotbar2Action; // [add]
+    private InputAction hotbar3Action; // [add]
+    private InputAction hotbar4Action; // [add]
+    private InputAction hotbar5Action; // [add]
+    private InputAction escapeMenuAction; // [add]
+    private InputAction togglePlayerStatAction; // [add]
 
     // Update 처리순서에따라 입력이 씹히지 않게 getter 방식으로 변형
     // 값을 저장해 두는 방식 -> inputReader.AttackPressedThisFrame 식으로 읽는 순간 InputAction에 직접 물어보는 방식
@@ -119,6 +126,36 @@ public class PlayerInputReader : MonoBehaviour
         }
     }
 
+    public bool EscapeMenuPressedThisFrame // [add]
+    {
+        get
+        {
+            return IsPressedThisFrame(escapeMenuAction);
+        }
+    }
+
+    public bool TogglePlayerStatPressedThisFrame // [add]
+    {
+        get
+        {
+            return IsPressedThisFrame(togglePlayerStatAction);
+        }
+    }
+
+    public int PressedHotbarSlotIndexThisFrame
+    {
+        get
+        {
+            if (IsPressedThisFrame(hotbar1Action)) return 0;
+            if (IsPressedThisFrame(hotbar2Action)) return 1;
+            if (IsPressedThisFrame(hotbar3Action)) return 2;
+            if (IsPressedThisFrame(hotbar4Action)) return 3;
+            if (IsPressedThisFrame(hotbar5Action)) return 4;
+
+            return -1;
+        }
+    }
+
     /*
     public Vector2 MoveVector { get; private set; }
     public Vector2 LookVector { get; private set; }
@@ -153,6 +190,20 @@ public class PlayerInputReader : MonoBehaviour
     private string interactActionName = "Interact";
     [SerializeField]
     private string toggleInventoryActionName = "ToggleInventory";
+    [SerializeField]
+    private string hotbar1ActionName = "Hotbar1"; // [add]
+    [SerializeField]
+    private string hotbar2ActionName = "Hotbar2"; // [add]
+    [SerializeField]
+    private string hotbar3ActionName = "Hotbar3"; // [add]
+    [SerializeField]
+    private string hotbar4ActionName = "Hotbar4"; // [add]
+    [SerializeField]
+    private string hotbar5ActionName = "Hotbar5"; // [add]
+    [SerializeField]
+    private string escapeMenuActionName = "EscapeMenu"; // [add]
+    [SerializeField]
+    private string togglePlayerStatActionName = "TogglePlayerStat"; // [add]
 
     public string InteractActionKey
     {
@@ -221,6 +272,13 @@ public class PlayerInputReader : MonoBehaviour
         blockAction = FindAction(blockActionName);
         interactAction = FindAction(interactActionName);
         toggleInventoryAction = FindAction(toggleInventoryActionName);
+        hotbar1Action = FindAction(hotbar1ActionName); // [add]
+        hotbar2Action = FindAction(hotbar2ActionName); // [add]
+        hotbar3Action = FindAction(hotbar3ActionName); // [add]
+        hotbar4Action = FindAction(hotbar4ActionName); // [add]
+        hotbar5Action = FindAction(hotbar5ActionName); // [add]
+        escapeMenuAction = FindAction(escapeMenuActionName); // [add]
+        togglePlayerStatAction = FindAction(togglePlayerStatActionName); // [add]
     }
 
     private InputAction FindAction(string actionName)

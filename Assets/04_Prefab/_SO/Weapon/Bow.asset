@@ -13,33 +13,36 @@ MonoBehaviour:
   m_Name: Bow
   m_EditorClassIdentifier: Assembly-CSharp::SO_WeaponData
   itemId: weapon_bow_wood
-  itemName: "\uB098\uBB34 \uD65C "
+  itemName: Wooden Bow
   itemType: 0
-  itemIcon: {fileID: 0}
-  worldPrefab: {fileID: 0}
-  description: "\uB098\uBB34\uB85C \uB9CC\uB4E0 \uD65C\uC774\uB2E4. "
-  itemPrice: 300
+  itemIcon: {fileID: 21300000, guid: f0c459eb368b45b46828bd50df1aa057, type: 3}
+  worldPrefab: {fileID: 2076834776003716964, guid: 690868b9d8a583c419c884ebd0a1f415, type: 3}
+  description: Wooden Bow
+  itemPrice: 100
   maxStack: 20
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
   weaponType: 2
   isMelee: 0
-  equippedPrefab: {fileID: 0}
-  projectilePrefab: {fileID: 8050341898527362625, guid: d77a5ce9030443ef95306c7647018b6c, type: 3}
   fireSfx: {fileID: 0}
   muzzleVfx: {fileID: 0}
-  damage: 10
+  damage: 20
   attackRange: 20
-  attackSpeed: 8
-  attackCooldown: 0.2
   staminaCost: 10
-  requiresAmmo: 0
-  maxAmmo: 20
-  ammoItemId: consumable_ammo_arrow_wood
-  projectileSpeed: 20
+  meleeComboTriggerNames: []
+  requiresAmmo: 1
+  projectileSpeed: 50
   reloadTime: 5
-  defenseValue: 20
+  blockDefense: 20
   maxDurability: 100
   isShield: 0
   blockTimeWindow: 0.5
   parryMultiplier: 0.2
   blockStaminaCost: 10
   animationIndex: 0
+  blockStyle: 4

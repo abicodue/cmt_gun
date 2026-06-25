@@ -12,6 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27490077ab2fa6542baee8ae35d05709, type: 3}
   m_Name: PlayerStat_Default
   m_EditorClassIdentifier: Assembly-CSharp::SO_PlayerStatData
-  baseMaxHp: 50
+  baseMaxHp: 100
   baseMaxStamina: 100
   baseStaminaRegenRate: 5
+  baseDefense: 0
+  baseBlockDefense: 10
+  unarmedDamage: 5
+  unarmedStaminaCost: 5
+  unarmedAttackRadius: 0.2

@@ -12,11 +12,10 @@ public class EnemyCombat : MonoBehaviour
 {
     // ─── 외부 컴포넌트 참조 ───
     private EnemyController controller;
+    private Animator animator;
 
-    /// <summary>
-    /// 각 공격 패턴별 쿨타임을 개별 추적하는 Dictionary.
-    /// Key: 패턴 이름(patternName), Value: 다음 발동 가능 시각(Time.time 기준).
-    /// </summary>
+    // 공격 패턴별 런타임 쿨타임을 추적하기 위한 딕셔너리
+    // Key: 패턴 이름 (patternName), Value: 다음 공격 가능 시간 (Time.time)
     private Dictionary<string, float> patternCooldownTimers = new Dictionary<string, float>();
 
     private void Start()
@@ -84,7 +83,7 @@ public class EnemyCombat : MonoBehaviour
         {
             if (string.IsNullOrEmpty(pattern.patternName)) continue;
 
-            // 조건 1: 쿨타임이 준비되었는지 확인
+            // 조건 1: 개별 스킬 쿨타임이 준비되었는지 확인
             bool isCooldownReady = Time.time >= GetCooldownEndTime(pattern.patternName);
             if (!isCooldownReady) continue;
 
@@ -112,6 +111,8 @@ public class EnemyCombat : MonoBehaviour
     {
         // 공격 전 플레이어 방향으로 회전
         controller.LookAtPlayer();
+
+        // 기존에 여기서 사운드를 재생하던 로직을 지우고, 애니메이션 이벤트(OnMeleeAttackEvent 등)로 옮깁니다.
 
         switch (pattern.attackType)
         {
@@ -165,6 +166,12 @@ public class EnemyCombat : MonoBehaviour
             dummyArrow.SetActive(false);
         }
 
+        // [새로 추가] 원거리 공격 발사 시점에 사운드 재생 (싱크 맞춤)
+        if (controller.EnemyData != null && controller.EnemyData.enemyRank != EnemyRank.Boss && !string.IsNullOrEmpty(controller.EnemyData.attackSoundPath) && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFXAtPoint(controller.EnemyData.attackSoundPath, transform.position);
+        }
+
         // 비헤이비어 트리가 대기를 풀고 발사하도록 플래그 온!
         isRangedAttackReady = true;
     }
@@ -175,15 +182,33 @@ public class EnemyCombat : MonoBehaviour
     /// </summary>
     public void OnMeleeAttackEvent()
     {
-        if (controller.EnemyData == null || controller.EnemyData.attackPatterns.Count == 0) return;
+        Debug.Log("[디버그] 2. EnemyCombat에서 이벤트를 넘겨받았습니다!");
+        if (controller.EnemyData == null || controller.EnemyData.attackPatterns.Count == 0)
+        {
+            Debug.LogError("[디버그] 실패: EnemyData가 없거나 AttackPatterns가 비어있습니다!");
+            return;
+        }
+
+        // [새로 추가] 근접 타격 모션 시점에 사운드 재생 (싱크 맞춤)
+        if (controller.EnemyData.enemyRank != EnemyRank.Boss && !string.IsNullOrEmpty(controller.EnemyData.attackSoundPath) && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFXAtPoint(controller.EnemyData.attackSoundPath, transform.position);
+        }
         
         EnemyAttackPattern pattern = controller.EnemyData.attackPatterns[0];
         
         // 데미지 판정 순간에 사거리 내에 있는지 확인 (플레이어가 피했는지 판정, 오차 0.5f 허용)
         float distanceToPlayer = Vector3.Distance(transform.position, controller.PlayerTransform.position);
+        Debug.Log($"[디버그] 3. 거리 계산: 현재 거리 = {distanceToPlayer}, 필요 사거리 = {pattern.attackRange + 0.5f}");
+        
         if (distanceToPlayer <= pattern.attackRange + 0.5f)
         {
+            Debug.Log("[디버그] 4. 사거리 내 타격 성공! 이펙트와 데미지를 적용하러 갑니다.");
             ExecuteMeleeAttack(pattern);
+        }
+        else
+        {
+            Debug.LogWarning("[디버그] 실패: 플레이어가 사거리 밖으로 도망쳐서 허공에 빗나갔습니다!");
         }
     }
 
@@ -195,9 +220,21 @@ public class EnemyCombat : MonoBehaviour
         Transform player = controller.PlayerTransform;
         Debug.Log($"[{controller.EnemyData.enemyName}] 근접 공격 '{pattern.patternName}' 발동! (데미지: {pattern.damage})");
 
+        // 공격 사운드 재생
+        if (pattern.attackSound != null && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFXAtPoint(pattern.attackSound, transform.position);
+        }
+
         IDamageable target = player.GetComponent<IDamageable>();
         if (target != null && !target.IsDead)
         {
+            // 타격 성공 시 이펙트 생성
+            if (pattern.attackEffectPrefab != null)
+            {
+                Instantiate(pattern.attackEffectPrefab, player.position + Vector3.up * 1f, Quaternion.identity);
+            }
+
             DamageInfo info = new DamageInfo {
                 RawDamage = pattern.damage,
                 Type = DamageType.Melee,
@@ -217,6 +254,12 @@ public class EnemyCombat : MonoBehaviour
     {
         Transform player = controller.PlayerTransform;
         Debug.Log($"[{controller.EnemyData.enemyName}] 원거리 공격 '{pattern.patternName}' 발동! (데미지: {pattern.damage})");
+
+        // 원거리 공격 발사 사운드 재생
+        if (pattern.attackSound != null && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFXAtPoint(pattern.attackSound, transform.position);
+        }
 
         if (pattern.projectilePrefab != null)
         {
@@ -243,8 +286,6 @@ public class EnemyCombat : MonoBehaviour
             {
                 projectileRb.linearVelocity = spawnRotation * Vector3.forward * pattern.projectileSpeed;
             }
-
-                
         }
         else
         {
@@ -276,6 +317,18 @@ public class EnemyCombat : MonoBehaviour
     private void ExecuteAoEAttack(EnemyAttackPattern pattern)
     {
         Debug.Log($"[{controller.EnemyData.enemyName}] 광역 공격 '{pattern.patternName}' 발동! (데미지: {pattern.damage}, 범위: {pattern.attackRange})");
+
+        // 광역 공격 사운드 및 이펙트 스폰 (보스 위치 기준)
+        if (pattern.attackSound != null && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFXAtPoint(pattern.attackSound, transform.position);
+        }
+        
+        if (pattern.attackEffectPrefab != null)
+        {
+            // 광역 이펙트를 바닥(보스의 발 밑)에 스폰
+            Instantiate(pattern.attackEffectPrefab, transform.position, Quaternion.identity);
+        }
 
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, pattern.attackRange);
 

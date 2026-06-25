@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 831ce840b1ef0ad4eaab6763fabbb209, type: 3}
+  m_Name: Item_Arrow_Wood
+  m_EditorClassIdentifier: Assembly-CSharp::SO_MiscItemData
+  itemId: item_arrow_wood
+  itemName: Wooden Arrow
+  itemType: 4
+  itemIcon: {fileID: 21300000, guid: cc2f98df67db6e241b9eefd8950a719f, type: 3}
+  worldPrefab: {fileID: 2076834776003716964, guid: eb74eef93a875204a997f0a54f350b95, type: 3}
+  description: 
+  itemPrice: 50
+  maxStack: 100
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}

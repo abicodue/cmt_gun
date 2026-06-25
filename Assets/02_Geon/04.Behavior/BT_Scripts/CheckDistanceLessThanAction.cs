@@ -13,7 +13,11 @@ public partial class CheckDistanceLessThanAction : Action
 
     protected override Status OnStart()
     {
-        if (Distance == null || Threshold == null) return Status.Failure;
+        if (Distance == null || Threshold == null)
+        {
+            Debug.LogError($"[CheckDistance] 변수 누락! Distance: {Distance != null}, Threshold: {Threshold != null}");
+            return Status.Failure;
+        }
 
         // 🚨 [강제 읽기] 유니티 비헤이비어 바인딩 버그 우회!
         float actualDistance = Distance.Value;
@@ -43,7 +47,7 @@ public partial class CheckDistanceLessThanAction : Action
             }
         }
 
-        // Debug.Log($"[CheckDist] 거리:{actualDistance:F1}, 사거리:{actualThreshold:F1}, 결과:{(actualDistance <= actualThreshold ? "사거리 내!" : "사거리 밖")}");
+        Debug.LogWarning($"[CheckDist] 실제거리:{actualDistance:F1} <= 사거리:{actualThreshold:F1} ? => {(actualDistance <= actualThreshold ? "성공(통과)" : "실패(튕김)")}");
 
         // 거리가 기준치(공격 사거리 등) 이하이면 성공
         if (actualDistance <= actualThreshold)

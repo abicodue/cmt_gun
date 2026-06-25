@@ -14,10 +14,21 @@ public class MeleeSweepAttack : MonoBehaviour
 
     [Header("Fallback Attack Settings")]
     [SerializeField] private int fallbackDamage = 10;
-    [SerializeField] private float fallbackAttackCooldown = 1f;
-    [SerializeField] private float attackFailSafeDuration = 1.2f;
+    [SerializeField] private float attackFailSafeDuration = 2f;
     [SerializeField] private LayerMask targetLayer;
     [SerializeField] private string attackTriggerName = "MeleeAttack";
+    [SerializeField] private string[] oneHandSwordComboTriggerNames = // [add]
+    {
+        "OneHandSwordAttack1",
+        "OneHandSwordAttack2",
+        "OneHandSwordAttack3"
+    };
+    [SerializeField] private string[] twoHandSwordComboTriggerNames = // [add]
+    {
+        "TwoHandSwordAttack1",
+        "TwoHandSwordAttack2",
+        "TwoHandSwordAttack3"
+    };
 
     [Header("Debug")]
     [SerializeField] private bool drawDebugLine = true;
@@ -28,11 +39,12 @@ public class MeleeSweepAttack : MonoBehaviour
     private WeaponRuntime weaponRunTime;
 
     private GameObject owner;
-    private float lastAttackTime = -999f;
     private float attackStartedTime = -999f;
     private bool isAttacking;
     private bool isSweeping;
     private bool hasPreviousSweepPoint;
+    private bool hasQueuedNextAttack; // [add]
+    private int currentComboIndex; // [add]
     private int attackTriggerHash;
 
     private Vector3 previousStart;
@@ -40,6 +52,20 @@ public class MeleeSweepAttack : MonoBehaviour
 
     public event Action OnAttackStarted;
     public event Action OnAttackEnded;
+
+    public bool IsAttacking => isAttacking; // [add]
+
+    public bool TryGetCurrentWeaponType(out WeaponType weaponType) // [add]
+    {
+        if (weaponData == null)
+        {
+            weaponType = default;
+            return false;
+        }
+
+        weaponType = weaponData.weaponType;
+        return true;
+    }
 
     private int CurrentDamage
     {
@@ -54,22 +80,14 @@ public class MeleeSweepAttack : MonoBehaviour
         }
     }
 
-    private float CurrentAttackCooldown
-    {
-        get
-        {
-            if (weaponData != null)
-            {
-                return Mathf.Max(0f, weaponData.attackCooldown);
-            }
-
-            return Mathf.Max(0f, fallbackAttackCooldown);
-        }
-    }
-
     private void Awake()
     {
         owner = transform.root.gameObject;
+        if (owner.name == "PersistentRoot")
+        {
+            var pc = GetComponentInParent<PlayerController3D>();
+            if (pc != null) owner = pc.gameObject;
+        }
 
         if (animator == null)
         {
@@ -109,7 +127,7 @@ public class MeleeSweepAttack : MonoBehaviour
         WeaponRuntime newWeaponRunTime,
         MeleeSweepSource newSweepSource)
     {
-        EndAttack();
+        CancelAttack(); // [change]
 
         weaponRunTime = newWeaponRunTime;
         weaponData = newWeaponRunTime != null
@@ -122,13 +140,14 @@ public class MeleeSweepAttack : MonoBehaviour
         }
 
         hitTargets.Clear();
+        ResetComboState(); // [add]
     }
 
     public void SetWeapon(
         SO_WeaponData newWeaponData,
         MeleeSweepSource newSweepSource)
     {
-        EndAttack();
+        CancelAttack(); // [change]
 
         weaponRunTime = null;
         weaponData = newWeaponData;
@@ -139,15 +158,17 @@ public class MeleeSweepAttack : MonoBehaviour
         }
 
         hitTargets.Clear();
+        ResetComboState(); // [add]
     }
 
     public void ClearWeapon()
     {
-        EndAttack();
+        CancelAttack(); // [change]
 
         weaponRunTime = null;
         weaponData = null;
         hitTargets.Clear();
+        ResetComboState(); // [add]
     }
 
     public bool TryAttack()
@@ -192,17 +213,33 @@ public class MeleeSweepAttack : MonoBehaviour
 
         if (isAttacking)
         {
-            return false;
-        }
+            if (hasQueuedNextAttack) // [add]
+            {
+                return false; // [add]
+            }
 
-        if (Time.time < lastAttackTime + CurrentAttackCooldown)
-        {
-            return false;
+            hasQueuedNextAttack = true; // [add]
+            return true; // [add]
         }
 
         OnAttackStarted?.Invoke();
 
-        animator.SetTrigger(attackTriggerHash);
+        currentComboIndex = 0; // [add]
+        StartComboStep(currentComboIndex); // [add]
+
+        return true; // [add]
+    }
+
+    private void StartComboStep(int comboIndex) // [add]
+    {
+        if (animator == null)
+        {
+            return;
+        }
+
+        int triggerHash = GetComboTriggerHash(comboIndex); // [add]
+
+        animator.SetTrigger(triggerHash); // [change]
 
         isAttacking = true;
         isSweeping = false;
@@ -210,15 +247,12 @@ public class MeleeSweepAttack : MonoBehaviour
 
         hitTargets.Clear();
 
-        lastAttackTime = Time.time;
         attackStartedTime = Time.time;
 
         if (weaponRunTime != null)
         {
             weaponRunTime.ReduceDurability(1);
         }
-
-        return true;
     }
 
     public void BeginSweep()
@@ -260,10 +294,114 @@ public class MeleeSweepAttack : MonoBehaviour
 
         EndSweep();
 
+        if (hasQueuedNextAttack) // [add]
+        {
+            hasQueuedNextAttack = false; // [add]
+            currentComboIndex = GetNextComboIndex(); // [add]
+            StartComboStep(currentComboIndex); // [add]
+            return; // [add]
+        }
+
         isAttacking = false;
         hitTargets.Clear();
+        ResetComboState(); // [add]
 
         OnAttackEnded?.Invoke();
+    }
+
+    public void CancelAttack() // [add]
+    {
+        if (!isAttacking)
+        {
+            ResetComboState(); // [add]
+            return;
+        }
+
+        EndSweep();
+
+        isAttacking = false;
+        hitTargets.Clear();
+        ResetComboState(); // [add]
+
+        OnAttackEnded?.Invoke();
+    }
+
+    private int GetNextComboIndex() // [add]
+    {
+        string[] comboTriggerNames = CurrentComboTriggerNames; // [add]
+
+        if (comboTriggerNames == null || comboTriggerNames.Length == 0)
+        {
+            return 0;
+        }
+
+        return (currentComboIndex + 1) % comboTriggerNames.Length; // [add]
+    }
+
+    private int GetComboTriggerHash(int comboIndex) // [add]
+    {
+        string triggerName = GetComboTriggerName(comboIndex); // [add]
+
+        if (string.IsNullOrWhiteSpace(triggerName))
+        {
+            return attackTriggerHash;
+        }
+
+        return Animator.StringToHash(triggerName); // [add]
+    }
+
+    private string GetComboTriggerName(int comboIndex) // [add]
+    {
+        string[] comboTriggerNames = CurrentComboTriggerNames; // [add]
+
+        if (comboTriggerNames == null ||
+            comboTriggerNames.Length == 0)
+        {
+            return attackTriggerName; // [add]
+        }
+
+        int safeIndex = Mathf.Clamp(
+            comboIndex,
+            0,
+            comboTriggerNames.Length - 1); // [add]
+
+        return comboTriggerNames[safeIndex]; // [add]
+    }
+
+    private string[] CurrentComboTriggerNames // [add]
+    {
+        get
+        {
+            if (weaponData != null &&
+                weaponData.meleeComboTriggerNames != null &&
+                weaponData.meleeComboTriggerNames.Length > 0)
+            {
+                return weaponData.meleeComboTriggerNames; // [add]
+            }
+
+            if (weaponData == null)
+            {
+                return null;
+            }
+
+            if (weaponData.weaponType == WeaponType.OneHandSword)
+            {
+                return oneHandSwordComboTriggerNames; // [add]
+            }
+
+            if (weaponData.weaponType == WeaponType.TwoHandedSword)
+            {
+                return twoHandSwordComboTriggerNames; // [add]
+            }
+
+            return null;
+        }
+    }
+
+    private void ResetComboState() // [add]
+    {
+        hasQueuedNextAttack = false; // [add]
+        currentComboIndex = 0; // [add]
     }
 
     private void Sweep()
@@ -422,6 +560,14 @@ public class MeleeSweepAttack : MonoBehaviour
             $"<color=cyan>{other.name}</color> " +
             $"<color=white>{CurrentDamage}</color>");
 
-        damageable.TakeDamage(damageInfo);
+        float damageAmount = damageable.TakeDamage(damageInfo);
+
+        if (DamageNumberSpawner.Instance != null)
+        {
+            DamageNumberSpawner.Instance.ShowEnemyDamage(
+                damageable,
+                other,
+                damageAmount);
+        }
     }
 }

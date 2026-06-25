@@ -80,22 +80,29 @@ public class ProjectileBase : MonoBehaviour
 
     private void ReturnToPool()
     {
-        // 싱글톤 풀 매니저에게 자신을 반납
-        if (SimpleObjectPool.Instance != null)
+        // 💡 속도를 초기화해야 나중에 다시 꺼냈을 때 이상하게 날아가지 않음
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
         {
-            // 💡 속도를 초기화해야 나중에 다시 꺼냈을 때 이상하게 날아가지 않음
-            Rigidbody rb = GetComponent<Rigidbody>();
-            if (rb != null)
-            {
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-            }
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
 
+        // 1순위: 다중 풀 매니저에게 자신을 반납 (이름표 기준)
+        string poolName = gameObject.name.Replace("(Clone)", "").Trim();
+
+        if (EnemyObjectPoolManager.Instance != null)
+        {
+            EnemyObjectPoolManager.Instance.ReturnObject(poolName, this.gameObject);
+        }
+        // 2순위: 혹시나 기존 싱글톤 풀 매니저를 쓰는 녀석이라면 기존 방식 호환
+        else if (SimpleObjectPool.Instance != null)
+        {
             SimpleObjectPool.Instance.ReturnObject(this.gameObject);
         }
         else
         {
-            // 만약 씬에 풀 매니저가 없다면 그냥 파괴 (에러 방지)
+            // 만약 씬에 풀 매니저가 전혀 없다면 그냥 파괴 (에러 방지)
             Destroy(gameObject);
         }
     }

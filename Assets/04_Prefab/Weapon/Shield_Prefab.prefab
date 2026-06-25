@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7023948932840832155}
   - component: {fileID: 1664223300123440252}
   - component: {fileID: 1702435830209257685}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: MedievalShieldHandle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 8259259467247356676}
   - component: {fileID: 529558276845537313}
   - component: {fileID: 8638148176174788524}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: MedievalShield
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -192,7 +192,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4654883236590553869}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Shield_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -226,7 +226,7 @@ GameObject:
   - component: {fileID: 670501513688519655}
   - component: {fileID: 1688492356892207721}
   - component: {fileID: 4287041101812323976}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: MedievalShieldHandle (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -316,7 +316,7 @@ GameObject:
   - component: {fileID: 6404031769734778099}
   - component: {fileID: 7800150748177187796}
   - component: {fileID: 7990531779572873066}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: MedievalShieldHandle (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}

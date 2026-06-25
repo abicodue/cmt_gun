@@ -13,34 +13,39 @@ MonoBehaviour:
   m_Name: One_Hand_Sword
   m_EditorClassIdentifier: Assembly-CSharp::SO_WeaponData
   itemId: weapon_sword_iron
-  itemName: "\uCCA0\uAC80"
+  itemName: Iron Sword
   itemType: 0
-  itemIcon: {fileID: 0}
-  worldPrefab: {fileID: 0}
-  description: "\uD55C \uC190\uC73C\uB85C \uB4E4 \uC218 \uC788\uB294 \uCCA0\uAC80\uC774\uB2E4.
-    \uBC29\uD328\uC640 \uAC19\uC774 \uC8FC\uB85C \uC0AC\uC6A9\uD55C\uB2E4. "
+  itemIcon: {fileID: 21300000, guid: f6f2e160a628a8c43b83006bf88c011a, type: 3}
+  worldPrefab: {fileID: 2076834776003716964, guid: a0dd2bb8103a7234ab261c5ecc1c658d, type: 3}
+  description: You can wield it with one hand. Often used with a shield.
   itemPrice: 300
   maxStack: 20
+  sellPrice: 0
+  canPickup: 1
+  canUse: 0
+  canStack: 1
+  effects: []
+  iconTint: {r: 1, g: 1, b: 1, a: 1}
+  mat: {fileID: 0}
   weaponType: 0
   isMelee: 1
-  equippedPrefab: {fileID: 8035295344426586317, guid: 32210961147815849b82a0fa9f110242, type: 3}
-  projectilePrefab: {fileID: 0}
   fireSfx: {fileID: 0}
   muzzleVfx: {fileID: 0}
   damage: 20
   attackRange: 5
-  attackSpeed: 5
-  attackCooldown: 1
   staminaCost: 10
+  meleeComboTriggerNames:
+  - OneHandSwordAttack1
+  - OneHandSwordAttack2
+  - OneHandSwordAttack3
   requiresAmmo: 0
-  maxAmmo: 0
-  ammoItemId: 
   projectileSpeed: 0
   reloadTime: 0
-  defenseValue: 30
+  blockDefense: 30
   maxDurability: 100
   isShield: 0
   blockTimeWindow: 0.5
   parryMultiplier: 0.2
   blockStaminaCost: 10
   animationIndex: 0
+  blockStyle: 1

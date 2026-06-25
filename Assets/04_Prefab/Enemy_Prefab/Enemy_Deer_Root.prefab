@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2968211373790539961}
   - component: {fileID: 3461274650739840327}
   - component: {fileID: 7736073355568509584}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Antlers 05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3147785100542976642}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Pelvis
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -124,7 +124,7 @@ Transform:
   - {fileID: 5215512011010978360}
   - {fileID: 1311015592047739222}
   m_Father: {fileID: 3129671944753792012}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -81.34569, y: 152.16278, z: -58.61668}
 --- !u!1 &484902927709137389
 GameObject:
   m_ObjectHideFlags: 0
@@ -134,7 +134,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3129671944753792012}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: CG
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -156,7 +156,7 @@ Transform:
   m_Children:
   - {fileID: 3147785100542976642}
   m_Father: {fileID: 6195622701661853441}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 90}
+  m_LocalEulerAnglesHint: {x: -87.2355, y: -46.64115, z: 136.45012}
 --- !u!1 &558900543768502088
 GameObject:
   m_ObjectHideFlags: 0
@@ -166,7 +166,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6889008966530519014}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Foot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -188,7 +188,7 @@ Transform:
   m_Children:
   - {fileID: 5271887216363962561}
   m_Father: {fileID: 4208539430559892550}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -3.8879936, y: 3.0556765, z: 83.70314}
 --- !u!1 &562394580076542029
 GameObject:
   m_ObjectHideFlags: 0
@@ -198,7 +198,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4873758853280802577}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Clavicle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -220,7 +220,7 @@ Transform:
   m_Children:
   - {fileID: 7351034069995795060}
   m_Father: {fileID: 6739610338708943198}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 12.225303, y: 89.526665, z: -92.22598}
 --- !u!1 &654002741359045827
 GameObject:
   m_ObjectHideFlags: 0
@@ -230,7 +230,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8244153154820908817}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Toe0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -251,7 +251,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3724260593980692497}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -2.859926, y: 1.756956, z: -148.57344}
 --- !u!1 &656386159226962264
 GameObject:
   m_ObjectHideFlags: 0
@@ -261,7 +261,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2824708152982874946}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Hand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -283,7 +283,7 @@ Transform:
   m_Children:
   - {fileID: 6345199555810490008}
   m_Father: {fileID: 8819638690175815458}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 6.632886, y: 10.089958, z: -20.628149}
 --- !u!1 &731560365780696323
 GameObject:
   m_ObjectHideFlags: 0
@@ -293,7 +293,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3724260593980692497}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Foot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -315,7 +315,7 @@ Transform:
   m_Children:
   - {fileID: 8244153154820908817}
   m_Father: {fileID: 8557510601874689605}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 3.466521, y: 3.5940223, z: 178.6639}
 --- !u!1 &794315613911367773
 GameObject:
   m_ObjectHideFlags: 0
@@ -325,7 +325,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 861063046596756375}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: NeckTest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -356,7 +356,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8819638690175815458}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Forearm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -378,7 +378,7 @@ Transform:
   m_Children:
   - {fileID: 2824708152982874946}
   m_Father: {fileID: 7351034069995795060}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.0000008555647, y: -0.00000085197877, z: 0.12033436}
 --- !u!1 &939067149766664989
 GameObject:
   m_ObjectHideFlags: 0
@@ -388,7 +388,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9065456424461918034}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Jaw
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -409,7 +409,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7593273245960071726}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.00032918333, y: 0.00014663137, z: -85.01483}
 --- !u!1 &1007273913449248974
 GameObject:
   m_ObjectHideFlags: 0
@@ -421,7 +421,7 @@ GameObject:
   - component: {fileID: 7517279794039431415}
   - component: {fileID: 2387032487497007876}
   - component: {fileID: 129954770831724410}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Antlers 02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -510,7 +510,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4073564387155958293}
   - component: {fileID: 6900806225515159994}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Neck1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -532,7 +532,7 @@ Transform:
   m_Children:
   - {fileID: 7593273245960071726}
   m_Father: {fileID: 3023281896538343294}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -6.508227, y: -0.82727444, z: 22.516779}
 --- !u!136 &6900806225515159994
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -565,7 +565,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 719767124997124661}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Deer4x4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -600,7 +600,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1083740159741191952}
   - component: {fileID: 7507943922577936292}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Spine1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -622,7 +622,7 @@ Transform:
   m_Children:
   - {fileID: 6739610338708943198}
   m_Father: {fileID: 5215512011010978360}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.0000031779416, y: -0.00003112727, z: 11.309704}
 --- !u!136 &7507943922577936292
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -663,9 +663,9 @@ GameObject:
   - component: {fileID: 1628743396970408379}
   - component: {fileID: 5242149910472401498}
   - component: {fileID: 898775557332014430}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Enemy_Deer_Root
-  m_TagString: Animal
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -775,6 +775,11 @@ MonoBehaviour:
   stopDistance: 2
   patrolPoints: []
   hitAggroDuration: 3
+  attackStateTags:
+  - Attack
+  - FrontLightning
+  - AoE_Attack
+  - Attack_Melee
 --- !u!114 &7456618124304689935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -849,6 +854,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f371478b3b7cc3439f8952364998c27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyLoot
+  dropDelay: 1
+  dropEffectPrefab: {fileID: 0}
 --- !u!1 &1696534632416626534
 GameObject:
   m_ObjectHideFlags: 0
@@ -858,7 +865,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2288988084726423964}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Ear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -879,7 +886,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7593273245960071726}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 7.3302765, y: 120.5589, z: 158.4446}
 --- !u!1 &1855837219911339030
 GameObject:
   m_ObjectHideFlags: 0
@@ -890,7 +897,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3802748576754846667}
   - component: {fileID: 6078224062080398645}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L UpperArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -912,7 +919,7 @@ Transform:
   m_Children:
   - {fileID: 2400139521955871276}
   m_Father: {fileID: 2895320119464006558}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 80.75764, y: 87.55994, z: 73.530396}
 --- !u!136 &6078224062080398645
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -945,7 +952,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9005816231374141434}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Finger0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -966,7 +973,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 278672472754167342}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 2.0769117, y: 0.5932735, z: 2.779143}
 --- !u!1 &2194877462422651380
 GameObject:
   m_ObjectHideFlags: 0
@@ -976,7 +983,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6608690557250548327}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Ear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -997,7 +1004,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7593273245960071726}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -6.433364, y: -117.852356, z: 158.22412}
 --- !u!1 &2295968458685927661
 GameObject:
   m_ObjectHideFlags: 0
@@ -1007,7 +1014,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6479208203440179589}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Thigh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1029,7 +1036,7 @@ Transform:
   m_Children:
   - {fileID: 7878486234385283122}
   m_Father: {fileID: 3147785100542976642}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 4.951137, y: 167.84724, z: 11.853463}
 --- !u!1 &2402557465650809019
 GameObject:
   m_ObjectHideFlags: 0
@@ -1039,7 +1046,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2400139521955871276}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Forearm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1061,7 +1068,7 @@ Transform:
   m_Children:
   - {fileID: 278672472754167342}
   m_Father: {fileID: 3802748576754846667}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.00000058863833, y: -0.0000007514432, z: 11.508096}
 --- !u!1 &2718312176651789615
 GameObject:
   m_ObjectHideFlags: 0
@@ -1072,7 +1079,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7351034069995795060}
   - component: {fileID: 7469031449259544257}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R UpperArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1094,7 +1101,7 @@ Transform:
   m_Children:
   - {fileID: 8819638690175815458}
   m_Father: {fileID: 4873758853280802577}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -74.03459, y: -103.91243, z: 111.565796}
 --- !u!136 &7469031449259544257
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1127,7 +1134,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7878486234385283122}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Calf
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1149,7 +1156,7 @@ Transform:
   m_Children:
   - {fileID: 4208539430559892550}
   m_Father: {fileID: 6479208203440179589}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.0000011317878, y: 0.0000015667864, z: 42.18313}
 --- !u!1 &3630194063489708881
 GameObject:
   m_ObjectHideFlags: 0
@@ -1159,7 +1166,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6345199555810490008}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Finger0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1180,7 +1187,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2824708152982874946}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -2.1318955, y: -0.08599158, z: -0.020140903}
 --- !u!1 &3873436451127053950
 GameObject:
   m_ObjectHideFlags: 0
@@ -1191,9 +1198,10 @@ GameObject:
   m_Component:
   - component: {fileID: 6195622701661853441}
   - component: {fileID: 5347094877639154928}
-  m_Layer: 20
+  - component: {fileID: 462543735720853432}
+  m_Layer: 7
   m_Name: Deer
-  m_TagString: Animal
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1238,6 +1246,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &462543735720853432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3873436451127053950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63cfa8ebf442f5f40962f759b10b9591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationEventForwarder
 --- !u!1 &4420671601276140707
 GameObject:
   m_ObjectHideFlags: 0
@@ -1248,7 +1268,7 @@ GameObject:
   m_Component:
   - component: {fileID: 531201653645768921}
   - component: {fileID: 1982681535468604461}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Magic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1370,7 +1390,7 @@ GameObject:
   - component: {fileID: 4726011625353496679}
   - component: {fileID: 1301963255200477722}
   - component: {fileID: 5217224326716090489}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Antlers 01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1460,7 +1480,7 @@ GameObject:
   - component: {fileID: 5543030392951959287}
   - component: {fileID: 1675754302492132859}
   - component: {fileID: 8124538385173028772}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Antlers 04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1548,7 +1568,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8557510601874689605}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R HorseLink
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1570,7 +1590,7 @@ Transform:
   m_Children:
   - {fileID: 3724260593980692497}
   m_Father: {fileID: 5279216445907819877}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.00000008136674, y: 0.000000506717, z: -108.09509}
 --- !u!1 &5372636121740503546
 GameObject:
   m_ObjectHideFlags: 0
@@ -1580,7 +1600,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5234685762414699780}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Mesh (Old)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1615,7 +1635,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2297985784371177654}
   - component: {fileID: 3160487129015715835}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Deer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1740,7 +1760,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4634452694236039747}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Eye L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1761,7 +1781,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7593273245960071726}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 52.005516, y: 4.8077626, z: -77.69742}
 --- !u!1 &5654941756847473721
 GameObject:
   m_ObjectHideFlags: 0
@@ -1773,7 +1793,7 @@ GameObject:
   - component: {fileID: 7593273245960071726}
   - component: {fileID: 6239436193941529550}
   - component: {fileID: 9105151057872770906}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1805,7 +1825,7 @@ Transform:
   - {fileID: 2288988084726423964}
   - {fileID: 3440675344114060052}
   m_Father: {fileID: 4073564387155958293}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 3.5886354, y: 0.34403083, z: 2.4325123}
 --- !u!136 &6239436193941529550
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1861,7 +1881,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1436568519966648257}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Thigh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1883,7 +1903,7 @@ Transform:
   m_Children:
   - {fileID: 5279216445907819877}
   m_Father: {fileID: 3147785100542976642}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 3.6151464, y: 170.93393, z: 1.1237674}
 --- !u!1 &5927646769501968827
 GameObject:
   m_ObjectHideFlags: 0
@@ -1895,7 +1915,7 @@ GameObject:
   - component: {fileID: 6809611978422075318}
   - component: {fileID: 3730566516615319673}
   - component: {fileID: 2006435832662567936}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Antlers 03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1984,7 +2004,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6063787270182765600}
   - component: {fileID: 1423770440537944782}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Deer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2118,7 +2138,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3440675344114060052}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: AI Eyes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2149,7 +2169,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5271887216363962561}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Toe0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2170,7 +2190,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6889008966530519014}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.10757822, y: 3.5221167, z: -178.25278}
 --- !u!1 &6639569551342902183
 GameObject:
   m_ObjectHideFlags: 0
@@ -2181,7 +2201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6739610338708943198}
   - component: {fileID: 6699921100409493669}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Spine2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2206,7 +2226,7 @@ Transform:
   - {fileID: 4873758853280802577}
   - {fileID: 861063046596756375}
   m_Father: {fileID: 1083740159741191952}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.019762265, y: 0.0024172352, z: -0.102719754}
 --- !u!136 &6699921100409493669
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2239,7 +2259,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 278672472754167342}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Hand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2261,7 +2281,7 @@ Transform:
   m_Children:
   - {fileID: 9005816231374141434}
   m_Father: {fileID: 2400139521955871276}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.3207998, y: -7.6654954, z: 1.663039}
 --- !u!1 &6906032732223759243
 GameObject:
   m_ObjectHideFlags: 0
@@ -2271,7 +2291,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2895320119464006558}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L Clavicle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2293,7 +2313,7 @@ Transform:
   m_Children:
   - {fileID: 3802748576754846667}
   m_Father: {fileID: 6739610338708943198}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 14.778834, y: -91.07919, z: -94.236275}
 --- !u!1 &7787959772390691535
 GameObject:
   m_ObjectHideFlags: 0
@@ -2304,7 +2324,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2515074116010420524}
   - component: {fileID: 823807764481395716}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Spots
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2414,7 +2434,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4096780767480706869}
   - component: {fileID: 1000522970810841341}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Spots
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2522,7 +2542,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5836362839357641863}
   - component: {fileID: 402289216855586315}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Magic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2650,7 +2670,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5279216445907819877}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: R Calf
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2672,7 +2692,7 @@ Transform:
   m_Children:
   - {fileID: 8557510601874689605}
   m_Father: {fileID: 1436568519966648257}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.00000024657137, y: -0.0000006220556, z: 45.12102}
 --- !u!1 &8600114989162917185
 GameObject:
   m_ObjectHideFlags: 0
@@ -2682,7 +2702,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3105121176797775089}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Eye R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2703,7 +2723,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7593273245960071726}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 52.005306, y: 175.19229, z: -102.30255}
 --- !u!1 &8747570691229763241
 GameObject:
   m_ObjectHideFlags: 0
@@ -2714,7 +2734,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5215512011010978360}
   - component: {fileID: 6291004512360811531}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Spine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2730,13 +2750,13 @@ Transform:
   m_GameObject: {fileID: 8747570691229763241}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0000018664498, y: 0.000000976745, z: -0.7670794, w: 0.64155215}
-  m_LocalPosition: {x: 0.04932724, y: 0.057670936, z: -0.00000032894442}
+  m_LocalPosition: {x: 0.049, y: 0.055, z: 0}
   m_LocalScale: {x: 1.0000001, y: 1.0000001, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1083740159741191952}
   m_Father: {fileID: 3147785100542976642}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -4.494684, y: -7.409032, z: -103.50364}
 --- !u!136 &6291004512360811531
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2756,7 +2776,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.27
+  m_Radius: 0.35
   m_Height: 0.6068916
   m_Direction: 0
   m_Center: {x: -0.086554185, y: 0.07999999, z: -0.000000004746219}
@@ -2769,7 +2789,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1311015592047739222}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Tail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2790,7 +2810,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3147785100542976642}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -14.64804, y: -0.015238685, z: 144.51521}
 --- !u!1 &9113477488408444773
 GameObject:
   m_ObjectHideFlags: 0
@@ -2801,7 +2821,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3023281896538343294}
   - component: {fileID: 6474209347401445072}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: Neck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2823,7 +2843,7 @@ Transform:
   m_Children:
   - {fileID: 4073564387155958293}
   m_Father: {fileID: 6739610338708943198}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 5.1087604, y: 1.5963045, z: 40.02891}
 --- !u!136 &6474209347401445072
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2856,7 +2876,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4208539430559892550}
-  m_Layer: 20
+  m_Layer: 7
   m_Name: L HorseLink
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2878,4 +2898,4 @@ Transform:
   m_Children:
   - {fileID: 6889008966530519014}
   m_Father: {fileID: 7878486234385283122}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.0000007861024, y: -0.0000008897605, z: -48.53944}

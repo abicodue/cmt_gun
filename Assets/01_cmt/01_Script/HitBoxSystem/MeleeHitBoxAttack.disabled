@@ -9,12 +9,10 @@ public class MeleeHitBoxAttack : MonoBehaviour
 
     // [SerializeField] private InputAction attackAction;
 
-    [SerializeField] private float attackCooldown = 1f;
     [SerializeField] private float attackFailSafeDuration = 1.2f; // EndAttack event fallback time
     [SerializeField] private LayerMask targetLayer;
     [SerializeField] private string attackTriggerName = "meleeAttack";
 
-    private float lastAttackTime = -999f;
     private float attackStartedTime = -999f;
     private bool isAttacking;
     private int attackTriggerHash;
@@ -82,19 +80,12 @@ public class MeleeHitBoxAttack : MonoBehaviour
             return false;
         }
 
-        if (Time.time < lastAttackTime + attackCooldown)
-        {
-            Debug.Log($"OnAttackCooldown: <color=grey>{(lastAttackTime + attackCooldown - Time.time).ToString("F2")}s</color> / {attackCooldown}s left");
-            return false;
-        }
-
         OnAttackStarted?.Invoke();
 
         //Debug.Log("SetTrigger");
         animator.SetTrigger(attackTriggerHash);
 
         isAttacking = true;
-        lastAttackTime = Time.time;
         attackStartedTime = Time.time;
 
         return true;

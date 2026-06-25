@@ -30,5 +30,5 @@ public class ArmorRuntime
         /// 이 방어구가 제공하는 현재 유효 방어력.
         /// 파손 상태일 경우 방어력 0을 반환한다.
         /// </summary>
-        public int EffectiveDefense => IsBroken ? 0 : data.defense;
+        public int EffectiveDefense => IsBroken ? 0 : data.armorDefense;
     }

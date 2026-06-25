@@ -22,7 +22,7 @@ public class TwoStepHitscanWeapon : MonoBehaviour
     [SerializeField]
     private SimpleObjectPool bulletPool;
     [SerializeField]
-    private SO_WeaponData weaponData; // [∫Ø∞Ê]
+    private SO_WeaponData weaponData; // [Î≥ÄÍ≤Ω]
 
     private WeaponRuntime weaponRunTime;
 
@@ -84,7 +84,7 @@ public class TwoStepHitscanWeapon : MonoBehaviour
 
     private void DrawDebugRays(AimResult aim, ShotResult shot)
     {
-        float aimDistance = aim.didHit ? aim.hit.distance : CurrentRange; // [∫Ø∞Ê]
+        float aimDistance = aim.didHit ? aim.hit.distance : CurrentRange; // [Î≥ÄÍ≤Ω]
 
         Debug.DrawRay(aim.ray.origin, aim.ray.direction * aimDistance, Color.cyan, 0.5f);
 
@@ -110,10 +110,10 @@ public class TwoStepHitscanWeapon : MonoBehaviour
         {
             ray = aimRay,
             didHit = false,
-            point = aimRay.GetPoint(CurrentRange) // [∫Ø∞Ê]
+            point = aimRay.GetPoint(CurrentRange) // [Î≥ÄÍ≤Ω]
         };
 
-        if (Physics.Raycast(aimRay, out RaycastHit hit, CurrentRange, aimMask, QueryTriggerInteraction.Ignore)) // [∫Ø∞Ê]
+        if (Physics.Raycast(aimRay, out RaycastHit hit, CurrentRange, aimMask, QueryTriggerInteraction.Ignore)) // [Î≥ÄÍ≤Ω]
         {
             result.didHit = true;
             result.hit = hit;
@@ -135,7 +135,7 @@ public class TwoStepHitscanWeapon : MonoBehaviour
         Vector3 shotDirection = toAimPoint.normalized;
         float distanceToAimPoint = toAimPoint.magnitude;
 
-        float castDistance = aimResult.didHit ? Mathf.Min(CurrentRange, distanceToAimPoint + 0.05f) : CurrentRange; // [∫Ø∞Ê]
+        float castDistance = aimResult.didHit ? Mathf.Min(CurrentRange, distanceToAimPoint + 0.05f) : CurrentRange; // [Î≥ÄÍ≤Ω]
 
         ShotResult result = new ShotResult
         {
@@ -190,18 +190,18 @@ public class TwoStepHitscanWeapon : MonoBehaviour
 
     public void Fire(InputAction.CallbackContext _)
     {
-        if (weaponData == null) // [√ﬂ∞°]
+        if (weaponData == null) // [Ï∂îÍ∞Ä]
         {
             Debug.LogWarning("[TwoStepHitscanWeapon] WeaponData is missing.");
             return;
         }
 
-        if (weaponData.isMelee || weaponData.isShield) // [√ﬂ∞°]
+        if (weaponData.isMelee || weaponData.isShield) // [Ï∂îÍ∞Ä]
         {
             return;
         }
 
-        if (weaponRunTime != null && weaponRunTime.IsBroken) // [√ﬂ∞°]
+        if (weaponRunTime != null && weaponRunTime.IsBroken) // [Ï∂îÍ∞Ä]
         {
             return;
         }
@@ -223,7 +223,7 @@ public class TwoStepHitscanWeapon : MonoBehaviour
 
         DrawDebugRays(aimResult, shotResult);
 
-        // ¡ÔΩ√≈∏∞› πÊΩƒ != ø¿∫Í¡ß∆Æ«Æ∏µ X
+        // Ï¶âÏãúÌÉÄÍ≤© Î∞©Ïãù != Ïò§Î∏åÏ†ùÌä∏ÌíÄÎßÅ X
         /*
         if (shotResult.didHit && tpsHitPrefab != null)
         {
@@ -254,9 +254,15 @@ public class TwoStepHitscanWeapon : MonoBehaviour
         {
             GameObject attacker = pi != null
                 ? pi.gameObject
-                : transform.root.gameObject; // [∫Ø∞Ê]
+                : transform.root.gameObject; // [ÏàòÏ†ï]
 
-            DamageInfo damageInfo = new DamageInfo // [√ﬂ∞°]
+            if (attacker != null && attacker.name == "PersistentRoot")
+            {
+                var pc = GetComponentInParent<PlayerController3D>();
+                if (pc != null) attacker = pc.gameObject;
+            }
+
+            DamageInfo damageInfo = new DamageInfo // [Ï∂îÍ∞Ä]
             {
                 RawDamage = weaponData.damage,
                 Type = DamageType.Ranged,
@@ -271,7 +277,7 @@ public class TwoStepHitscanWeapon : MonoBehaviour
                 shotResult.direction,
                 CurrentBulletSpeed,
                 CurrentBulletLifeTime,
-                damageInfo); // [∫Ø∞Ê]
+                damageInfo); // [Î≥ÄÍ≤Ω]
         }
 
     }
